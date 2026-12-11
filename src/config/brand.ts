@@ -333,6 +333,13 @@ export const brand = {
     flip: 'Flip',
     turn: 'Turn',
     remove: 'Put back',
+    /** Take every part off at once, after a yes. */
+    clear: 'Clear',
+    clearTitle: 'Clear your robot?',
+    clearBody: 'All the parts go back in the parts box.',
+    clearYes: 'Yes, clear it',
+    clearNo: 'Keep it',
+    cleared: 'All the parts went back in the box.',
     partOnRobot: (name: string) => `${name}. Drag to move. Arrows move it too.`,
     /** Read by screen readers after a move or change. */
     moved: (name: string) => `${name} moved.`,

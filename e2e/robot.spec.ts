@@ -167,6 +167,51 @@ test('flip, turn, and put back, all saved', async ({ page }) => {
   await expect(inBox(page, 'arm-claw-1')).toBeVisible()
 })
 
+/** Placed part ids in draw order, back to front. */
+const drawOrder = (page: Page) => canvas(page).locator('[data-part]').evaluateAll((els) => els.map((e) => e.getAttribute('data-part')))
+
+test('arms draw in front of the body, and a part being dragged draws on top', async ({ page }) => {
+  // Instant scroll back to the robot after each add, so the part is where we measure it.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await seedBuilds(page)
+  await go(page, '/robot')
+  for (const id of ['arm-claw-1', 'body-box', 'head-box']) await inBox(page, id).click()
+  expect(await drawOrder(page)).toEqual(['body-box', 'arm-claw-1', 'head-box'])
+
+  // Mid-drag, the claw is on top of everything; dropped, it goes back between body and head.
+  const claw = (await onRobot(page, 'arm-claw-1').boundingBox())!
+  const svg = (await canvas(page).boundingBox())!
+  await page.mouse.move(claw.x + claw.width / 2, claw.y + claw.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(svg.x + svg.width / 2, svg.y + svg.height * 0.3, { steps: 6 })
+  expect(await drawOrder(page)).toEqual(['body-box', 'head-box', 'arm-claw-1'])
+  await page.mouse.up()
+  expect(await drawOrder(page)).toEqual(['body-box', 'arm-claw-1', 'head-box'])
+})
+
+test('Clear asks first, then puts every part back in the box', async ({ page }) => {
+  await seedBuilds(page)
+  await go(page, '/robot')
+  await expect(page.getByRole('button', { name: 'Clear' })).toHaveCount(0)
+  for (const id of ['body-box', 'head-box', 'arm-claw-1']) await inBox(page, id).click()
+
+  // "Keep it" changes nothing.
+  await page.getByRole('button', { name: 'Clear' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Clear your robot?' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Keep it' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(canvas(page).locator('[data-part]')).toHaveCount(3)
+
+  await page.getByRole('button', { name: 'Clear' }).click()
+  await dialog.getByRole('button', { name: 'Yes, clear it' }).click()
+  await expect(canvas(page).locator('[data-part]')).toHaveCount(0)
+  await expect(inBox(page, 'arm-claw-1')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Clear' })).toHaveCount(0)
+  await page.reload()
+  await expect(canvas(page).locator('[data-part]')).toHaveCount(0)
+})
+
 test('parts move by keyboard', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard test is desktop only')
   await seedBuilds(page)

@@ -4,6 +4,7 @@ import {
   CANVAS_H,
   CANVAS_W,
   PARTS,
+  SLOT_LAYER,
   artOf,
   homePlacement,
   newParts,
@@ -39,6 +40,12 @@ function set(teksCode: string, difficulty: Difficulty, correct: number, day = 0)
 }
 
 describe('parts catalog', () => {
+  it('stacks arms in front of the body but behind the head', () => {
+    expect(SLOT_LAYER.arm).toBeGreaterThan(SLOT_LAYER.body)
+    expect(SLOT_LAYER.arm).toBeLessThan(SLOT_LAYER.head)
+    expect(SLOT_LAYER.leg).toBeLessThan(SLOT_LAYER.body)
+  })
+
   it('has unique ids, real art, and a name for every part', () => {
     expect(new Set(PARTS.map((p) => p.id)).size).toBe(PARTS.length)
     for (const p of PARTS) {

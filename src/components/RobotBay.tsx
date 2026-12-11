@@ -86,6 +86,8 @@ export default function RobotBay() {
   const placedRef = useRef(placed)
   const [selected, setSelected] = useState<string | null>(null)
   const [justAdded, setJustAdded] = useState<string | null>(null)
+  /** The part being dragged, once it has actually moved (a plain tap doesn't lift it). */
+  const [lifted, setLifted] = useState<string | null>(null)
   const [said, setSaid] = useState('')
   const svgRef = useRef<SVGSVGElement>(null)
   const canvasBoxRef = useRef<HTMLDivElement>(null)
@@ -110,16 +112,21 @@ export default function RobotBay() {
     setSelected(id)
     setJustAdded(id)
     setSaid(R.added(partName(id)))
-    // On a phone the build area may be scrolled away above the parts box.
-    const el = canvasBoxRef.current
-    if (el) {
-      const r = el.getBoundingClientRect()
-      if (r.top < 0 || r.bottom > window.innerHeight) {
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
-      }
-    }
+    setScrollTick((n) => n + 1)
   }
+
+  // On a phone the build area may be scrolled away above the parts box. Scroll after the
+  // add has rendered: a layout change mid-scroll cancels a smooth scroll in Safari.
+  const [scrollTick, setScrollTick] = useState(0)
+  useEffect(() => {
+    const el = canvasBoxRef.current
+    if (!scrollTick || !el) return
+    const r = el.getBoundingClientRect()
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+    }
+  }, [scrollTick])
 
   function change(id: string, fn: (p: PlacedPart) => PlacedPart, message: string) {
     update(placedRef.current.map((p) => (p.part === id ? fn(p) : p)))
@@ -131,6 +138,15 @@ export default function RobotBay() {
     update(placedRef.current.filter((p) => p.part !== id))
     setSelected(null)
     setSaid(R.removed(partName(id)))
+  }
+
+  const clearDialog = useRef<HTMLDialogElement>(null)
+  function clearAll() {
+    clearDialog.current?.close()
+    update([])
+    setSelected(null)
+    setJustAdded(null)
+    setSaid(R.cleared)
   }
 
   /** Pointer position in canvas units. */
@@ -164,6 +180,7 @@ export default function RobotBay() {
     const [cx, cy] = toCanvas(e)
     const x = clamp((cx + d.dx) / CANVAS_W)
     const y = clamp((cy + d.dy) / CANVAS_H)
+    if (!d.moved) setLifted(d.id)
     d.moved = true
     update(placedRef.current.map((p) => (p.part === d.id ? { ...p, x, y } : p)), false)
   }
@@ -172,6 +189,7 @@ export default function RobotBay() {
     const d = drag.current
     if (!d || d.pointerId !== e.pointerId) return
     drag.current = null
+    setLifted(null)
     // Save the drop (and the bring-to-front, even on a plain tap).
     update(placedRef.current)
     if (d.moved) setSaid(R.moved(partName(d.id)))
@@ -203,10 +221,11 @@ export default function RobotBay() {
     }
   }
 
-  // Back to front: by layer (wings behind legs behind arms behind the body...), then the order placed.
+  // Back to front: by layer (wings, legs, body, arms, head...), then the order placed.
+  // The part being dragged draws on top of everything so it never hides while you aim it.
   const drawn = placed
     .map((p, i) => ({ p, i }))
-    .sort((a, b) => layerOf(a.p) - layerOf(b.p) || a.i - b.i)
+    .sort((a, b) => Number(a.p.part === lifted) - Number(b.p.part === lifted) || layerOf(a.p) - layerOf(b.p) || a.i - b.i)
     .map(({ p }) => p)
   const sel = selected ? placed.find((p) => p.part === selected) : undefined
 
@@ -214,8 +233,42 @@ export default function RobotBay() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
         <h1 className="text-4xl">{R.title}</h1>
-        <p className="font-bold text-ink-muted">{R.count(owned.size, PARTS.length)}</p>
+        <div className="flex items-center gap-3">
+          <p className="font-bold text-ink-muted">{R.count(owned.size, PARTS.length)}</p>
+          {/* Always laid out, hidden when empty, so adding the first part doesn't shift the page. */}
+          {owned.size > 0 && (
+            <button
+              type="button"
+              onClick={() => clearDialog.current?.showModal()}
+              className={`${placed.length > 0 ? '' : 'invisible'} no-print inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl border-2 border-surface-muted bg-surface-card font-bold hover:bg-surface`}
+            >
+              <BoxIcon />
+              {R.clear}
+            </button>
+          )}
+        </div>
       </div>
+
+      <dialog
+        ref={clearDialog}
+        aria-labelledby="clear-title"
+        className="m-auto w-[min(22rem,calc(100%-2rem))] rounded-2xl border-2 border-b-[5px] border-surface-muted bg-surface-card p-5 text-ink backdrop:bg-plate-deep/70"
+        onClick={(e) => {
+          // A tap on the dimmed backdrop lands on the dialog itself: same as "Keep it".
+          if (e.target === e.currentTarget) clearDialog.current?.close()
+        }}
+      >
+        <h2 id="clear-title" className="text-2xl mb-1">{R.clearTitle}</h2>
+        <p className="font-bold text-ink-muted mb-4">{R.clearBody}</p>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={() => clearDialog.current?.close()} className="min-h-12 px-3 rounded-xl border-2 border-surface-muted bg-surface-card font-bold hover:bg-surface">
+            {R.clearNo}
+          </button>
+          <button type="button" onClick={clearAll} className="btn-chunky min-h-12 px-3 rounded-xl bg-brand-primary text-brand-on-primary font-bold hover:bg-brand-primary-hover">
+            {R.clearYes}
+          </button>
+        </div>
+      </dialog>
 
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_15rem] items-start">
         <div>

@@ -23,12 +23,16 @@ export const CANVAS_H = 400
 /** Where a part goes on a robot. Decides its default spot and its stacking layer. */
 export type Slot = 'back' | 'leg' | 'arm' | 'body' | 'head' | 'face' | 'chest' | 'shoulder' | 'top'
 
-/** Stacking, back to front: wings behind legs behind arms behind the body, then the head and its face. */
+/**
+ * Stacking, back to front: wings, legs, the body, arms, then the head and its face.
+ * Arms sit in front of the body so a blaster dropped on the chest stays in view (the bolt
+ * on each arm's shoulder end reads as "attached").
+ */
 export const SLOT_LAYER: Record<Slot, number> = {
   back: 0,
   leg: 1,
-  arm: 2,
-  body: 3,
+  body: 2,
+  arm: 3,
   head: 4,
   face: 5,
   chest: 5,
