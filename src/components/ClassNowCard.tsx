@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { brand } from '../config/brand'
 import { getStrandStyle } from '../config/strand-styles'
@@ -13,8 +12,6 @@ import {
 } from '../data/pacing'
 import { hasTemplates } from '../templates/registry'
 
-/** Quick-start buttons shown before "Show N more". */
-const QUICK_START_LIMIT = 3
 function Chevron() {
   return (
     <svg viewBox="0 0 24 24" className="w-5 h-5 text-ink-muted group-hover:text-ink shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -23,9 +20,12 @@ function Chevron() {
   )
 }
 
-/** Landing card: the unit Witt's class is on now (per the district calendar), with quick starts. */
+/**
+ * Landing card: the unit Witt's class is on now (per the district calendar), with a quick start for
+ * every topic in it. All of them stay on screen; a 7-year-old scrolls more easily than he finds a
+ * "show more" toggle.
+ */
 export default function ClassNowCard({ today }: { today: Date }) {
-  const [expanded, setExpanded] = useState(false)
   const current = getCurrentModule(today)
   if (!current) return null
 
@@ -39,10 +39,6 @@ export default function ClassNowCard({ today }: { today: Date }) {
   const endingSoon = !brk && isModuleEndingSoon(today)
 
   const ready = current.teks.filter(hasTemplates)
-  // Never hide just one button behind a "Show 1 more" toggle.
-  const collapsible = ready.length > QUICK_START_LIMIT + 1
-  const shown = expanded || !collapsible ? ready : ready.slice(0, QUICK_START_LIMIT)
-  const hidden = ready.length - shown.length
 
   return (
     <section aria-labelledby="class-now-title" className="mb-8 rounded-2xl border-2 border-surface-muted bg-surface-card p-4 sm:p-5">
@@ -62,8 +58,8 @@ export default function ClassNowCard({ today }: { today: Date }) {
       {ready.length > 0 && (
         <>
           <p className="mt-4 mb-2 text-sm font-bold">{brand.pacing.quickStartLabel}</p>
-          <ul id="class-now-list" className="grid gap-2 sm:grid-cols-2">
-            {shown.map((code) => {
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {ready.map((code) => {
               const std = getStandardByCode(code)
               const style = getStrandStyle(getStrandForCode(code)?.id ?? 1)
               return (
@@ -80,17 +76,6 @@ export default function ClassNowCard({ today }: { today: Date }) {
               )
             })}
           </ul>
-          {collapsible && (
-            <button
-              type="button"
-              aria-expanded={expanded}
-              aria-controls="class-now-list"
-              onClick={() => setExpanded((e) => !e)}
-              className="mt-1 -ml-2 inline-flex min-h-11 items-center rounded-lg px-2 font-bold text-brand-primary hover:bg-brand-primary/10"
-            >
-              {expanded ? brand.pacing.showFewer : brand.pacing.showMore(hidden)}
-            </button>
-          )}
         </>
       )}
 

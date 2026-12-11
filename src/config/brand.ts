@@ -249,8 +249,6 @@ export const brand = {
       8: 'All the power parts, one more time!',
     } as Record<number, string>,
     quickStartLabel: 'Build what your class is building:',
-    showMore: (n: number) => `Show ${n} more`,
-    showFewer: 'Show fewer',
     upNext: 'Up next:',
     startsAround: (date: Date) =>
       `around ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,

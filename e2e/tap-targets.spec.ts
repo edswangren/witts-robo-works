@@ -30,7 +30,6 @@ test('landing', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 9, 10, 0, 0))
   await go(page, '/')
   await expectTappable(page.locator('main a'), 'landing link')
-  await expectTappable(page.locator('main button'), 'landing button')
   await expectTappable(nav(page), 'tab bar link')
   await expectTappable(page.getByRole('link', { name: "Witt's Robo Works home" }), 'home link')
 })

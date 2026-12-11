@@ -26,12 +26,10 @@ test('class-now card on 2026-12-11 shows Big numbers to 1,200, up next Shapes, p
   await expect(card.getByText(/Up next:\s*Shapes, parts & time/)).toBeVisible()
   await expect(card.getByText('Estimated from the Leander ISD calendar')).toBeVisible()
 
-  // Quick starts: 3 shown, the rest behind "Show N more" (Unit 4 has 8 standards).
-  const quick = card.locator('#class-now-list').getByRole('link')
-  await expect(quick).toHaveCount(3)
-  await card.getByRole('button', { name: 'Show 5 more' }).click()
+  // Every topic in the unit is a quick start, all on screen (Unit 4 has 8 standards).
+  const quick = card.getByRole('list').getByRole('link')
   await expect(quick).toHaveCount(8)
-  await expect(card.getByRole('button', { name: 'Show fewer' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(card.getByRole('button', { name: /^Show / })).toHaveCount(0)
 
   await quick.first().click()
   await expect(page).toHaveURL(/#\/practice\/2\.2A$/)
