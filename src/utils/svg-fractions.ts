@@ -69,7 +69,7 @@ export function numberLabel(x: number, top: number, label: string, size = 12): s
 export interface Strip {
   parts: number
   shaded: number
-  /** Short text drawn left of the bar (e.g. "A", "Beck"). Fractions are drawn stacked. */
+  /** Short text drawn left of the bar (e.g. "A", "Witt"). Fractions are drawn stacked. */
   label?: string
 }
 

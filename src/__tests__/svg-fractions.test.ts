@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { areaModel, circleModels, fractionNumberLine, fractionStrips, numberLabel, stackFigures, stripsForFraction } from '../utils/svg-fractions'
-import { dataDotPlot, dotPlotChoices, stemLeafChoices, stemRows } from '../utils/svg-data'
 import { assertValidFigureSvg } from './helpers/xml'
 
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length
@@ -82,32 +81,5 @@ describe('stackFigures', () => {
     assertValidFigureSvg(s)
     expect(count(s, /<svg /g)).toBe(3)
     expect(count(s, /role="img"/g)).toBe(1)
-  })
-})
-
-describe('data builders', () => {
-  it('dataDotPlot draws one dot per data value', () => {
-    const s = dataDotPlot({ categories: ['1/8', '2/8', '3/8'], counts: [2, 0, 3], title: 'Bugs', axisLabel: 'Length (inches)' })
-    assertValidFigureSvg(s)
-    expect(count(s, /<circle /g)).toBe(5)
-    expect(() => dataDotPlot({ categories: ['a'], counts: [1, 2] })).toThrow(RangeError)
-  })
-
-  it('dotPlotChoices labels each option', () => {
-    const s = dotPlotChoices({ categories: ['1', '2'], options: [[1, 2], [2, 1], [1, 1], [0, 2]] })
-    assertValidFigureSvg(s)
-    expect(count(s, /<circle /g)).toBe(10)
-    for (const l of ['A', 'B', 'C', 'D']) expect(s).toContain(`>${l}<`)
-  })
-
-  it('stemRows covers every stem, including empty ones', () => {
-    expect(stemRows([23, 41, 25, 23])).toEqual({ stems: [2, 3, 4], leaves: [[3, 3, 5], [], [1]] })
-    expect(stemRows([35], 2, 4).stems).toEqual([2, 3, 4])
-  })
-
-  it('stemLeafChoices draws a shared key', () => {
-    const s = stemLeafChoices({ options: [stemRows([12, 15]), stemRows([12])], keyText: 'Key: 1 | 2 = 12' })
-    assertValidFigureSvg(s)
-    expect(s).toContain('Key: 1 | 2 = 12')
   })
 })

@@ -2,6 +2,8 @@ import { useState, type CSSProperties } from 'react'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import { brand, pick } from '../config/brand'
+import SpeakButton from './SpeakButton'
+import { toSpeech } from '../utils/speech'
 
 interface Props {
   correct: boolean
@@ -67,12 +69,17 @@ export default function FeedbackBanner({ correct, correctAnswer, userAnswer, onN
         </button>
       </div>
       {(checkWork || checkHtml) && (
-        <div className="border-t-2 border-surface-muted px-4 sm:px-5 py-3 bg-surface">
-          <p className="text-sm font-bold text-ink mb-1">{brand.ui.checkWorkTitle}</p>
-          {checkHtml ? (
-            <div className="text-ink-muted" dangerouslySetInnerHTML={{ __html: checkHtml }} />
-          ) : (
-            <p className="text-ink-muted">{checkWork}</p>
+        <div className="border-t-2 border-surface-muted pl-4 pr-2 sm:pl-5 sm:pr-3 py-2 bg-surface flex items-start gap-2">
+          <div className="flex-1 min-w-0 py-1">
+            <p className="text-sm font-bold text-ink mb-1">{brand.ui.checkWorkTitle}</p>
+            {checkHtml ? (
+              <div className="text-ink-muted" dangerouslySetInnerHTML={{ __html: checkHtml }} />
+            ) : (
+              <p className="text-ink-muted">{checkWork}</p>
+            )}
+          </div>
+          {checkWork && (
+            <SpeakButton variant="icon" text={`${brand.ui.checkWorkTitle}. ${toSpeech(checkWork)}`} ariaLabel={brand.speak.aria.solution} />
           )}
         </div>
       )}

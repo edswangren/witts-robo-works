@@ -12,23 +12,9 @@ import {
   isModuleEndingSoon,
 } from '../data/pacing'
 import { hasTemplates } from '../templates/registry'
-import { coreSkills, CORE_STRAND_ID } from '../data/core-skills'
 
 /** Quick-start buttons shown before "Show N more". */
 const QUICK_START_LIMIT = 3
-/** Core skills shown under "Build your base". */
-const CORE_LIMIT = 3
-
-/** Core skills that power the most standards in this module, most first (stable: catalog order breaks ties). */
-function coreForModule(teks: string[]) {
-  const inModule = new Set(teks)
-  const overlap = (powers: string[]) => powers.filter((c) => inModule.has(c)).length
-  return coreSkills
-    .filter((s) => overlap(s.powers) > 0 && hasTemplates(s.code))
-    .sort((a, b) => overlap(b.powers) - overlap(a.powers))
-    .slice(0, CORE_LIMIT)
-}
-
 function Chevron() {
   return (
     <svg viewBox="0 0 24 24" className="w-5 h-5 text-ink-muted group-hover:text-ink shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -37,7 +23,7 @@ function Chevron() {
   )
 }
 
-/** Landing card: the module Beck's class is on now (per the district calendar), with quick starts. */
+/** Landing card: the unit Witt's class is on now (per the district calendar), with quick starts. */
 export default function ClassNowCard({ today }: { today: Date }) {
   const [expanded, setExpanded] = useState(false)
   const current = getCurrentModule(today)
@@ -57,8 +43,6 @@ export default function ClassNowCard({ today }: { today: Date }) {
   const collapsible = ready.length > QUICK_START_LIMIT + 1
   const shown = expanded || !collapsible ? ready : ready.slice(0, QUICK_START_LIMIT)
   const hidden = ready.length - shown.length
-  const core = coreForModule(current.teks)
-  const coreStyle = getStrandStyle(CORE_STRAND_ID)
 
   return (
     <section aria-labelledby="class-now-title" className="mb-8 rounded-2xl border-2 border-surface-muted bg-surface-card p-4 sm:p-5">
@@ -107,25 +91,6 @@ export default function ClassNowCard({ today }: { today: Date }) {
               {expanded ? brand.pacing.showFewer : brand.pacing.showMore(hidden)}
             </button>
           )}
-        </>
-      )}
-
-      {core.length > 0 && (
-        <>
-          <p className="mt-3 mb-2 text-sm font-bold">{brand.core.classNowLabel}</p>
-          <ul className="flex flex-wrap gap-2">
-            {core.map((s) => (
-              <li key={s.code}>
-                <Link
-                  to={`/practice/${s.code}`}
-                  className="inline-flex items-center gap-2 min-h-11 rounded-full border-2 border-surface-muted bg-surface pl-1.5 pr-3.5 font-bold transition-[border-color,transform] duration-150 hover:border-ink/25 active:scale-[0.98]"
-                >
-                  <span className={`rounded-full px-2 py-0.5 text-xs ${coreStyle.plate}`}>{brand.core.chip}</span>
-                  {s.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </>
       )}
 

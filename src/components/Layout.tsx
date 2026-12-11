@@ -7,13 +7,11 @@ import { earnedTrophyIds } from '../data/trophies'
 import { hasLevel } from '../templates/registry'
 import Mascot from './Mascot'
 
-function DumbbellIcon() {
+function WrenchIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <path d="M6.5 12h11" />
-      <rect x="3.5" y="7" width="3" height="10" rx="1" fill="currentColor" />
-      <rect x="17.5" y="7" width="3" height="10" rx="1" fill="currentColor" />
-      <path d="M2 10v4M22 10v4" />
+    <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14.7 6.3a4 4 0 0 0 5.2 5.2l-8.6 8.6a2.1 2.1 0 0 1-3-3l8.6-8.6a4 4 0 0 1-2.2-2.2Z" />
+      <path d="M14.7 6.3 17 4a4 4 0 0 1 3 3l-2.3 2.3" />
     </svg>
   )
 }
@@ -48,13 +46,13 @@ function TrophyNavIcon() {
 }
 
 const navItems = [
-  { to: '/', label: brand.ui.navHome, icon: <DumbbellIcon />, end: true },
+  { to: '/', label: brand.ui.navHome, icon: <WrenchIcon />, end: true },
   { to: '/history', label: brand.ui.navHistory, short: brand.ui.navHistoryShort, icon: <ClipboardIcon />, end: false },
   { to: '/weak-spots', label: brand.ui.navWeakSpots, icon: <SpotIcon />, end: false },
   { to: '/trophies', label: brand.trophies.nav, icon: <TrophyNavIcon />, end: false },
 ]
 
-/** Earned trophies Beck hasn't opened the Trophy Case to see yet. */
+/** Earned trophies Witt hasn't opened the Trophy Case to see yet. */
 function unseenTrophies(): number {
   const seen = getSeenTrophies()
   let n = 0

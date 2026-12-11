@@ -1,7 +1,7 @@
 /** Accessibility smoke: no serious or critical axe violations (WCAG 2.x A/AA) on the main pages. */
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { test, expect, go, answer, clearStorageOnLoad, noStretch, nextButton, settle, TOTAL_REPS } from './fixtures'
+import { test, expect, go, answer, clearStorageOnLoad, nextButton, settle, TOTAL_REPS } from './fixtures'
 
 async function expectNoSeriousViolations(page: Page, label: string) {
   // Mid-animation elements are semi-transparent, which reads as low contrast.
@@ -16,13 +16,12 @@ async function expectNoSeriousViolations(page: Page, label: string) {
 
 test.beforeEach(async ({ page }) => {
   await clearStorageOnLoad(page)
-  await noStretch(page)
   await page.clock.setFixedTime(new Date(2026, 11, 9, 10, 0, 0))
 })
 
 test('landing', async ({ page }) => {
   await go(page, '/')
-  await expect(page.getByRole('heading', { name: 'Pick a station' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pick a workbench' })).toBeVisible()
   await expectNoSeriousViolations(page, 'landing')
 })
 
@@ -34,11 +33,11 @@ for (const id of [1, 2, 3, 4, 5]) {
   })
 }
 
-test('practice: multiple choice, with hint, then feedback', async ({ page }) => {
-  await go(page, '/practice/4.6C?d=easy')
-  await expect(page.getByText('Rep 1 of 10')).toBeVisible()
+test('practice: multiple choice with a figure, hint, and read-aloud, then feedback', async ({ page }) => {
+  await go(page, '/practice/2.3A?d=easy')
+  await expect(page.getByText('Part 1 of 10')).toBeVisible()
   await expectNoSeriousViolations(page, 'practice MC')
-  await page.getByRole('button', { name: 'Need a spot?' }).click()
+  await page.getByRole('button', { name: 'Ask Sprocket' }).click()
   await page.getByRole('group', { name: 'Answer choices' }).getByRole('button').first().click()
   await expectNoSeriousViolations(page, 'practice MC selected + hint')
   await answer(page, false)
@@ -46,36 +45,36 @@ test('practice: multiple choice, with hint, then feedback', async ({ page }) => 
 })
 
 test('practice: tiny choices', async ({ page }) => {
-  await go(page, '/practice/4.2C?d=easy')
-  await expect(page.getByText('Rep 1 of 10')).toBeVisible()
+  await go(page, '/practice/2.2D?d=easy')
+  await expect(page.getByText('Part 1 of 10')).toBeVisible()
   await expectNoSeriousViolations(page, 'practice tiny MC')
   await answer(page, true)
   await expectNoSeriousViolations(page, 'practice tiny MC right feedback')
 })
 
-test('practice: typed with figure, feedback, and session complete', async ({ page }) => {
-  await go(page, '/practice/4.9B?d=easy')
-  await expect(page.getByText('Rep 1 of 10')).toBeVisible()
+test('practice: typed with figure, feedback, and build complete', async ({ page }) => {
+  await go(page, '/practice/2.2F?d=easy')
+  await expect(page.getByText('Part 1 of 10')).toBeVisible()
   await expectNoSeriousViolations(page, 'practice typed')
   for (let rep = 1; rep <= TOTAL_REPS; rep++) {
     await answer(page, rep !== 2)
     if (rep === 2) await expectNoSeriousViolations(page, 'practice typed wrong feedback')
     await nextButton(page).click()
   }
-  await expect(page.getByRole('heading', { name: 'Set complete!' })).toBeVisible()
-  await expectNoSeriousViolations(page, 'session complete')
+  await expect(page.getByRole('heading', { name: 'Build complete!' })).toBeVisible()
+  await expectNoSeriousViolations(page, 'build complete')
 
   await go(page, '/history')
-  await expectNoSeriousViolations(page, 'workout log')
+  await expectNoSeriousViolations(page, 'build log')
   await go(page, '/weak-spots')
-  await expectNoSeriousViolations(page, 'spot me')
+  await expectNoSeriousViolations(page, 'fix-it')
   await go(page, '/trophies')
   await expect(page.getByText('New!').first()).toBeVisible()
-  await expectNoSeriousViolations(page, 'trophy case with new trophies')
+  await expectNoSeriousViolations(page, 'trophy shelf with new trophies')
 })
 
 test('print worksheet', async ({ page }) => {
-  await go(page, '/print/4.3D?d=easy')
+  await go(page, '/print/2.5A?d=easy')
   await expect(page.getByRole('heading', { name: 'Answer Key' })).toBeVisible()
   await expectNoSeriousViolations(page, 'print')
 })
@@ -84,7 +83,7 @@ test('empty states', async ({ page }) => {
   await go(page, '/history')
   await expectNoSeriousViolations(page, 'empty log')
   await go(page, '/weak-spots')
-  await expectNoSeriousViolations(page, 'empty spot me')
+  await expectNoSeriousViolations(page, 'empty fix-it')
   await go(page, '/trophies')
-  await expectNoSeriousViolations(page, 'empty trophy case')
+  await expectNoSeriousViolations(page, 'empty trophy shelf')
 })

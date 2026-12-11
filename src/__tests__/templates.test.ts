@@ -53,13 +53,13 @@ describe('Template registry', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('reports coverage', () => {
+  it('covers every catalog code', () => {
     const codes = getAllTeksCodes()
     const catalogCodes = strands.flatMap((s) => s.standards.map((st) => st.code))
     const missing = catalogCodes.filter((c) => !codes.includes(c))
     console.log(`Templates: ${all.length}; TEKS codes with templates: ${codes.length}/${catalogCodes.length}` +
       (missing.length ? `; missing: ${missing.join(', ')}` : ''))
-    expect(all.length).toBeGreaterThanOrEqual(0)
+    expect(missing, `catalog codes with no templates: ${missing.join(', ')}`).toEqual([])
   })
 
   for (const t of all) {
@@ -74,9 +74,13 @@ describe('Template registry', () => {
     })
   }
 
-  for (const code of getAllTeksCodes()) {
-    it(`${code}: has at least one easy template (default practice level)`, () => {
-      expect(getTemplatesForTeks(code, 'easy').length).toBeGreaterThan(0)
+  // Every catalog code is playable at every level: easy is the default, and
+  // the finish screen's "Next build" steps up to medium and hard.
+  for (const code of strands.flatMap((s) => s.standards.map((st) => st.code))) {
+    it(`${code}: has templates at every level`, () => {
+      for (const d of DIFFICULTIES) {
+        expect(getTemplatesForTeks(code, d).length, `${code} has no ${d} template`).toBeGreaterThan(0)
+      }
     })
   }
 })

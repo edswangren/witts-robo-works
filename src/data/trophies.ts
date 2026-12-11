@@ -1,20 +1,18 @@
 /**
- * Trophy Case: every trophy is derived from the workout log (src/store/sessions.ts), so turning the feature on
- * awards what Beck has already done and nothing new is stored except which trophies he has already been shown
- * (src/store/trophies.ts). Pure: no clock, no storage. Copy lives in brand.trophies.
+ * Trophy Case: every trophy is derived from the build log (src/store/sessions.ts), so nothing new is stored
+ * except which trophies Witt has already been shown (src/store/trophies.ts). Pure: no clock, no storage.
+ * Copy lives in brand.trophies.
  *
- * - Medals: one per Grade 4 code per level it has templates for. 8+ on a set earns it.
- *   Bronze = Warm-Up, silver = Workout, gold = Beast Mode.
- * - Core badges: one per core skill, 8+ on a set at any level.
+ * - Medals: one per code per level it has templates for. 8+ on a set earns it.
+ *   Bronze = Tinker (easy), silver = Gear Up (medium), gold = Turbo (hard).
  * - Effort trophies: showing up, not accuracy. None can be lost.
- * - Champions: every bronze in a station (every core badge for Core Strength).
+ * - Champions: every bronze in a station.
  */
 import type { Difficulty } from '../templates/types'
 import type { Session } from '../store/sessions'
 import { strands, getStrandForCode } from './teks-catalog'
-import { coreSkills, CORE_STRAND_ID } from './core-skills'
 
-/** Set score (out of 10) that earns a medal or core badge. */
+/** Set score (out of 10) that earns a medal. */
 export const MEDAL_SCORE = 8
 
 export type Tier = 'bronze' | 'silver' | 'gold'
@@ -39,40 +37,31 @@ export type EffortId = (typeof EFFORT_IDS)[number]
 
 export type Trophy =
   | { id: string; kind: 'medal'; code: string; tier: Tier }
-  | { id: string; kind: 'core'; code: string }
   | { id: string; kind: 'effort'; effort: EffortId }
   | { id: string; kind: 'champion'; strandId: number }
 
 export type HasLevel = (code: string, d: Difficulty) => boolean
 
 export const medalId = (code: string, tier: Tier) => `medal:${code}:${tier}`
-export const coreBadgeId = (code: string) => `core:${code}`
 export const effortId = (e: EffortId) => `effort:${e}`
 export const championId = (strandId: number) => `champion:${strandId}`
 
-const hasAnyLevel = (code: string, hasLevel: HasLevel) =>
-  hasLevel(code, 'easy') || hasLevel(code, 'medium') || hasLevel(code, 'hard')
-
-/** Medal slots for a Grade 4 code: only the levels it has templates for. */
+/** Medal slots for a code: only the levels it has templates for. */
 export function medalTiers(code: string, hasLevel: HasLevel): Tier[] {
   return TIERS.filter((t) => hasLevel(code, TIER_LEVEL[t]))
 }
 
-/** Grade 4 codes in a station that can earn a bronze, which is what its champion trophy needs. */
+/** Codes in a station that can earn a bronze, which is what its champion trophy needs. */
 function championCodes(strandId: number, hasLevel: HasLevel): string[] {
-  if (strandId === CORE_STRAND_ID) return coreSkills.map((c) => c.code).filter((c) => hasAnyLevel(c, hasLevel))
   const strand = strands.find((s) => s.id === strandId)
   return strand ? strand.standards.map((s) => s.code).filter((c) => hasLevel(c, 'easy')) : []
 }
 
-/** Every trophy there is to collect, in display order: effort, champions, then medals and core badges. */
+/** Every trophy there is to collect, in display order: effort, champions, then medals. */
 export function allTrophies(hasLevel: HasLevel): Trophy[] {
   const out: Trophy[] = EFFORT_IDS.map((e) => ({ id: effortId(e), kind: 'effort' as const, effort: e }))
-  for (const id of [CORE_STRAND_ID, ...strands.map((s) => s.id)]) {
+  for (const { id } of strands) {
     if (championCodes(id, hasLevel).length > 0) out.push({ id: championId(id), kind: 'champion', strandId: id })
-  }
-  for (const c of coreSkills) {
-    if (hasAnyLevel(c.code, hasLevel)) out.push({ id: coreBadgeId(c.code), kind: 'core', code: c.code })
   }
   for (const s of strands) {
     for (const st of s.standards) {
@@ -137,22 +126,17 @@ function effortEarned(e: EffortId, sessions: Session[]): boolean {
 /** Ids of every trophy the workout log has earned. Chronological session order matters only for "comeback". */
 export function earnedTrophyIds(sessions: Session[], hasLevel: HasLevel): Set<string> {
   const earned = new Set<string>()
-  // Best set score per code+level and per code.
+  // Best set score per code+level.
   const bestAt = new Map<string, number>()
-  const bestAny = new Map<string, number>()
   for (const s of sessions) {
     const k = `${s.teksCode}|${s.difficulty}`
     bestAt.set(k, Math.max(bestAt.get(k) ?? 0, s.correct))
-    bestAny.set(s.teksCode, Math.max(bestAny.get(s.teksCode) ?? 0, s.correct))
   }
 
   for (const t of allTrophies(hasLevel)) {
     switch (t.kind) {
       case 'medal':
         if ((bestAt.get(`${t.code}|${TIER_LEVEL[t.tier]}`) ?? 0) >= MEDAL_SCORE) earned.add(t.id)
-        break
-      case 'core':
-        if ((bestAny.get(t.code) ?? 0) >= MEDAL_SCORE) earned.add(t.id)
         break
       case 'effort':
         if (effortEarned(t.effort, sessions)) earned.add(t.id)
@@ -163,8 +147,7 @@ export function earnedTrophyIds(sessions: Session[], hasLevel: HasLevel): Set<st
   }
   for (const t of allTrophies(hasLevel)) {
     if (t.kind !== 'champion') continue
-    const codes = championCodes(t.strandId, hasLevel)
-    const need = t.strandId === CORE_STRAND_ID ? codes.map(coreBadgeId) : codes.map((c) => medalId(c, 'bronze'))
+    const need = championCodes(t.strandId, hasLevel).map((c) => medalId(c, 'bronze'))
     if (need.every((id) => earned.has(id))) earned.add(t.id)
   }
   return earned

@@ -6,62 +6,68 @@ paths:
 
 # Problem templates and figure helpers
 
-`src/templates/types.ts` defines the contract. `docs/curriculum.md` has the readiness standards, STAAR item formats, and the reference sheet; match the real test's style.
+`src/templates/types.ts` defines the contract. `docs/curriculum.md` has the key skills, the Grade 2 content limits, and how hands-on standards become pictures and choices. Read it before writing a new code.
 
 ## What the harness enforces (`src/__tests__/templates.test.ts`)
 
 Fix the template, never the harness.
 
-- `teksCode` exists in `src/data/teks-catalog.ts`, and `strand` equals that code's strand id (4.2–4.4 → 1, 4.5 → 2, 4.6–4.8 → 3, 4.9 → 4, 4.10 → 5). Core codes are the exception (below).
-- Every code with templates has at least one `easy` template. Easy is the default level.
-- Ids are unique across the app. Progress and weak spots are keyed by code, not id, but don't rename shipped ids or codes anyway.
-
-## Core skills (Grade 3 foundations)
-
-- Codes and the Grade 4 codes each one `powers` are in `src/data/core-skills.ts`; sources in `docs/curriculum.md`.
-- Templates live in `src/templates/core/` (grouped by topic: `number.ts`, `multiply.ts`, `fractions.ts`, `measure-data.ts`) and use `strand: CORE_STRAND_ID` (0).
-- Easy and medium only; no `hard`. Each core skill needs at least 2 easy and 1 medium template (the "Core skills catalog" block in the harness checks this). Easy ones also serve as stretch reps at the start of Grade 4 Warm-Up sets, so they must stand alone.
-- Wording: write them like any other rep. Never say "3rd grade", "Grade 3", "review", "last year", or show a 3.x code in any text.
-- Every generated problem's `answerFormat` equals the template's `answerFormat`. Use the file's factory (`tpl(...)`, `T(...)`, `makeTemplate(...)`), which stamps it.
+- `teksCode` exists in `src/data/teks-catalog.ts`, and `strand` equals that code's strand id (2.2–2.6 → 1, 2.7 → 2, 2.8–2.9 → 3, 2.10 → 4, 2.11 → 5).
+- Every code with templates has at least one `easy` template. Easy (Tinker) is the default level.
+- Ids are unique across the app and start with the code: `2.4A-facts-make-ten-easy`. Progress and weak spots are keyed by code, not id, but don't rename shipped ids or codes anyway.
+- Every generated problem's `answerFormat` equals the template's `answerFormat`. Use the file's factory, which stamps it.
 - 50 generations each: no `NaN`, `undefined`, `null`, `Infinity`, or `[object Object]` in any text; `correctAnswer` and every `acceptableAnswers` entry pass `checkAnswer`; any `figureSvg` is well-formed XML.
+
+## Grade 2 limits (never cross them)
+
+- Whole numbers up to 1,200. No negative numbers, decimals (except money), or fractions written as `a/b`.
+- No `×` or `÷` symbols, times tables, or division facts. Equal groups are repeated addition and sharing.
+- Fractions are words, halves, fourths, and eighths only: "one fourth", "three eighths", "two halves". Never the `fraction` answer format.
+- Money: pennies, nickels, dimes, quarters only, totals up to $1.00. Write `75¢` or `$0.75`.
+- Time: to the minute on analog and digital clocks, with a.m. and p.m. No elapsed time.
+- Length: inches, feet, yards, centimeters, meters. No conversions. Area only by counting squares (never length × width). No perimeter, capacity, or weight.
+- Data: pictographs and bar graphs with up to 4 categories. Graph story problems use a scale of one.
+- No Grade 1 or Grade 3 content, and no "review" or "next year" wording.
 
 ## Answers
 
-- Pick the format that matches what Beck would type: `integer`, `decimal`, `fraction` (accepts `3/4`, `1 3/4`, `7/4`, and equal values), `money` (accepts `$12.50` or `12.5`), `multiple-choice`, `expression`, `inequality`, `coordinate`. The input hint for each format is in `brand.answerFormatHints`.
-- `fraction` accepts any equal value. If the question asks for simplest form or a specific denominator, use `multiple-choice` or say "Write the fraction with denominator 100". Don't rely on the validator to reject equivalent forms.
-- `acceptableAnswers` holds exact alternate spellings (case- and space-insensitive), e.g. `45/360` when the answer is `1/8`. Never add a value a distractor also has.
-- Format numbers the way the test does: commas in whole numbers of 1,000 or more, money as `$12.05`. Use the formatting helpers (`fmtNum`, `withCommas`, `fmtMoney`, `formatMoney`).
+- Mostly `integer` and `multiple-choice`; `money` for 2.5B-style "write the value" answers (accepts `$0.75` or `0.75`). The input hint for each format is in `brand.answerFormatHints`. Other formats in `types.ts` are Beck-era leftovers; don't use them.
+- `acceptableAnswers` holds exact alternate spellings (case- and space-insensitive). Never add a value a distractor also has.
+- Format numbers the way Witt's class does: commas at 1,000 or more (`1,050`), money as `$0.75` or `75¢`. Use the formatting helpers.
 
 ## Multiple choice (`choices`)
 
-- 3 or 4 options in most cases (the harness allows 2 to 5), shuffled, unique ignoring case and spaces. `correctAnswer` is the correct option's exact text, not a letter.
+- 2 to 4 short options (the harness allows 2 to 5), shuffled, unique ignoring case and spaces. `correctAnswer` is the correct option's exact text, not a letter.
 - Don't list the options in `questionText`; the UI renders `choices` as buttons A–D.
-- Use the file's builder: `multipleChoice` (strand3-helpers, place-value), `mcProblem` (computation-helpers), `makeChoices` (fraction-helpers), `panelChoice` for lettered figure panels. They throw on duplicates.
-- Distractors model real mistakes, the way STAAR's do: added instead of multiplied, perimeter for area, off by one place value, misread scale, remainder ignored, numerator and denominator swapped. No random filler numbers. `pickDistractors(correct, candidates, n, valid)` takes candidates in order and drops collisions.
+- Use the file's builder; builders throw on duplicates.
+- Distractors model real 2nd-grade mistakes: off by one when counting on, added when it should subtract, mixed up tens and ones, counted a nickel as 1¢ or a dime as 5¢, read the hour hand as the minute hand, counted unequal parts as fourths, started the ruler at 1. No random filler numbers.
 
-## Text and reading level
+## Text, reading level, and read-aloud
 
-- Reading level is about 3rd to 4th grade. Short sentences, one question per stem, and the question last. The stem renders at 2xl bold on a phone, so keep it to two or three short sentences.
-- Plain text with Unicode `×`, `÷`, `−`, `°`. Templates don't use `questionLatex`. If set, it replaces `questionText` entirely.
-- Names: use the file's list (`KID_NAMES`, `NAMES`, `kid()`). Beck and Volt may appear; no other real people.
-- Contexts an Austin-area 4th grader knows: school, sports, bake sales, field trips, pets, allowance. Keep prices and quantities realistic.
+- Reading level is early 2nd grade. One or two very short sentences, one question, question last. Short, common words; no idioms.
+- Contexts a 7-year-old knows: robots, boxes, wires, bolts, pets, school, recess, snacks, toys, Lego-like bricks. Keep counts and prices realistic.
+- Names: use the file's list. Witt and Sprocket may appear; no other real people.
+- Plain text with Unicode `−` and `¢`. Templates don't use `questionLatex`. If set, it replaces `questionText` entirely.
+- Everything must sound right when read aloud. `toSpeech()` in `src/utils/speech.ts` reads `+ − = > < ¢ $` and blanks (`___`, `□`) aloud. When the stem still wouldn't make sense spoken (a table, a figure label, "Which is true?" over symbols), set `speak` to plain words. `speak` must never say the answer.
+- `hint` and `checkWork` are also read aloud, so the same rule applies to them.
 
 ## `hint` and `checkWork`
 
-- `hint` is a nudge toward the method ("A full turn is 360°. How many degrees is one part?"). It never states the answer or the final number.
+- `hint` is a nudge toward the method ("Count the dimes first: 10, 20, 30."). It never states the answer or the final number.
 - `checkWork` is the worked solution shown after answering. It's short, shows the actual numbers, and ends at the answer.
-- Both are written to Beck in second person or plain imperatives. No "simply" or "obviously".
+- Both talk to Witt in second person or plain imperatives. No "simply" or "obviously".
 
 ## Figures (`figureSvg`)
 
-- Build them with the `src/utils/svg*.ts` builders. Add a new builder only when none fits, and put a test for it in `src/__tests__/svg*.test.ts`.
+- Build them with the `src/utils/svg*.ts` builders: number lines, base-ten blocks, coins, clocks, rulers, pictographs and bar graphs, 2-D shapes, 3-D solids, fraction parts, and area grids each have one. Add a new builder only when none fits, in a file named for its topic, and put a test for it in `src/__tests__/svg-*.test.ts`.
+- Prefer a picture plus choices for anything hands-on or hard to say in words (see `docs/curriculum.md`).
 - No answer leaks. The figure, its `aria-label`, and any label in it can't show the value being asked for. Pass `ariaLabel` when the default would reveal it. Never add a `<title>`; browsers show it as a tooltip.
-- Lines and text use `currentColor`; fills use `var(--figure-fill, ...)`. No hardcoded theme colors, since figures also print in black and white.
-- Builders throw `RangeError` on bad input (`figAssert`, `check`, `assert`) so template bugs fail tests. Escape text with `escapeXml` or `escXml`.
+- Lines and text use `currentColor`; fills use `var(--figure-fill, ...)`. No hardcoded theme colors, since figures also print in black and white. Coins are told apart by size and label, not color.
+- Builders throw `RangeError` on bad input so template bugs fail tests. Escape text with the builder module's XML escape helper.
 - Keep figures 360px wide or less, with text at 12px or more, so they're readable on a phone.
 
 ## Randomness
 
-- Generators run thousands of times in tests. Loops that retry a random draw (`for (;;)`, `retry()`) must be able to succeed on most draws. Prefer constructing valid values directly.
+- Generators run thousands of times in tests. Loops that retry a random draw must be able to succeed on most draws. Prefer constructing valid values directly.
 - Don't let easy problems collapse into a handful of repeats, and don't let a "hard" variant sometimes come out trivially easy.
-- Each strand file has its own helper module (`place-value.ts`, `fraction-helpers.ts`, `computation-helpers.ts`, `strand3-helpers.ts`). Reuse the one your file already imports rather than adding another copy of `pick` or `shuffle`.
+- Reuse the helper module your file already imports (`place-value.ts`, `computation-helpers.ts`, `strand3-helpers.ts`, `fraction-helpers.ts`, or a topic helper) rather than adding another copy of `pick` or `shuffle`.

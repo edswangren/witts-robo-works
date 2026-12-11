@@ -4,7 +4,6 @@ import Landing from './components/Landing'
 import TopicList from './components/TopicList'
 import SessionHistory from './components/SessionHistory'
 import WeakSpots from './components/WeakSpots'
-import CoreStation from './components/CoreStation'
 import TrophyCase from './components/TrophyCase'
 
 // Practice and print pull in KaTeX (~270 kB); load them on first visit so the landing page stays light.
@@ -17,7 +16,6 @@ const router = createHashRouter([
     children: [
       { index: true, element: <Landing /> },
       { path: 'strand/:strandId', element: <TopicList /> },
-      { path: 'core', element: <CoreStation /> },
       {
         path: 'practice/:teksCode',
         lazy: () => import('./components/PracticeSession').then((m) => ({ Component: m.default })),

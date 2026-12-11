@@ -34,15 +34,6 @@ function Medal({ earned }: { earned: boolean }) {
   )
 }
 
-function CoreBadge({ earned }: { earned: boolean }) {
-  return (
-    <>
-      <path d="M32 5l23 13v28L32 59 9 46V18z" {...(earned ? { fill: 'var(--brand-primary)', ...OUTLINE } : LOCKED)} />
-      {earned && <path d="M35 14L22 35h9l-3 15 14-22h-9z" fill="var(--brand-accent)" stroke="var(--ink)" strokeWidth="1.5" strokeLinejoin="round" />}
-    </>
-  )
-}
-
 function Cup({ earned, band }: { earned: boolean; band?: boolean }) {
   const body = earned ? { fill: 'var(--brand-accent)', ...OUTLINE } : LOCKED
   return (
@@ -63,7 +54,6 @@ export default function TrophyIcon({ trophy, earned, className = '' }: Props) {
   return (
     <svg viewBox="0 0 64 64" className={`shrink-0 ${color} ${className}`} aria-hidden="true" focusable="false">
       {trophy.kind === 'medal' && <Medal earned={earned} />}
-      {trophy.kind === 'core' && <CoreBadge earned={earned} />}
       {trophy.kind === 'effort' && <Cup earned={earned} />}
       {trophy.kind === 'champion' && <Cup earned={earned} band />}
     </svg>

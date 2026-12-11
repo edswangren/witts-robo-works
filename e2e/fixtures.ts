@@ -1,5 +1,5 @@
 /**
- * Shared Playwright fixtures and helpers for Beck's Brain Gym.
+ * Shared Playwright fixtures and helpers for Witt's Robo Works.
  *
  * Answer hook: the e2e build is made with `vite build --mode test`. In that mode only, the practice
  * page's root element carries `data-test-answer`, `data-test-format`, and `data-test-template`
@@ -32,7 +32,7 @@ export const test = base.extend<{ allowConsoleErrors: boolean; consoleErrors: st
   ],
 })
 
-/** Navigate to a hash route, e.g. go(page, '/practice/4.2A?d=easy'), and wait for web fonts. */
+/** Navigate to a hash route, e.g. go(page, '/practice/2.4A?d=easy'), and wait for web fonts. */
 export async function go(page: Page, route: string) {
   await page.goto(`./#${route}`)
   // Web fonts swap in after first paint and shift layout; a click mid-shift can miss its target.
@@ -80,7 +80,7 @@ export function checkButton(page: Page): Locator {
 }
 
 export function nextButton(page: Page): Locator {
-  return page.getByRole('button', { name: /^(Next rep|Finish set)$/ })
+  return page.getByRole('button', { name: /^(Next part|Finish build)$/ })
 }
 
 /** Choice texts in display order. */
@@ -102,11 +102,10 @@ function typedForm(p: CurrentProblem): string {
 
 /** A typed answer that is never right. */
 function wrongTyped(p: CurrentProblem): string {
-  if (p.format === 'fraction') return p.answer === '97/98' ? '95/98' : '97/98'
   return p.answer === '987654' ? '987653' : '987654'
 }
 
-/** Answer the current rep (right or wrong) and wait for the feedback banner. Returns the problem answered. */
+/** Answer the current part (right or wrong) and wait for the feedback banner. Returns the problem answered. */
 export async function answer(page: Page, correct: boolean): Promise<CurrentProblem> {
   const p = await currentProblem(page)
   if (await isMultipleChoice(page)) {
@@ -130,24 +129,16 @@ export function feedbackStatus(page: Page): Locator {
 }
 
 export function repLabel(page: Page): Locator {
-  return page.getByText(/^Rep \d+ of 10$/)
+  return page.getByText(/^Part \d+ of 10$/)
 }
 
-/** Clear app storage (bbg- keys) before the app loads. Use in beforeEach for tests that need a clean slate. */
+/** Clear app storage (wrw- keys) before the app loads. Use in beforeEach for tests that need a clean slate. */
 export async function clearStorageOnLoad(page: Page) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('e2e-cleared')) return
-    for (const k of Object.keys(localStorage)) if (k.startsWith('bbg-')) localStorage.removeItem(k)
+    for (const k of Object.keys(localStorage)) if (k.startsWith('wrw-')) localStorage.removeItem(k)
     sessionStorage.setItem('e2e-cleared', '1')
   })
-}
-
-/**
- * Turn off stretch reps (core warm-up reps at the start of a Warm-Up set) for specs that rely on a
- * standard's own formats, e.g. "4.4D Warm-Up is all typed". Test build only; see generateProblems.
- */
-export async function noStretch(page: Page) {
-  await page.addInitScript(() => localStorage.setItem('e2e-no-stretch', '1'))
 }
 
 /** Width checks: the page never scrolls sideways, and every figure fits inside the viewport. */

@@ -1,7 +1,23 @@
 /**
- * Leander ISD 2026–27 pacing for Grade 4 math (Amplify Desmos Math Texas, adopted by LISD June 4, 2026).
- * Source and caveats: docs/curriculum.md (keep the two in sync). Dates are estimates: the unit order and TEKS
- * are Amplify's, the dates are paced from lesson counts, and a teacher may move on a few days early or late.
+ * Leander ISD 2026–27 pacing for Grade 2 math (Amplify Desmos Math Texas, Texas edition; LISD adopted it
+ * June 4, 2026). Source and caveats: docs/curriculum.md (keep the two in sync). Dates are estimates: the unit
+ * order, lesson counts, and TEKS are Amplify's; the dates are paced from lesson counts, and a teacher may move on
+ * a few days early or late.
+ *
+ * How the dates were set: Amplify's day counts are login-only, so each unit gets 1 school day per lesson + 1
+ * pre-unit check + 1 quiz per sub-unit + 1 end-of-unit assessment. Units run back to back from the first day of
+ * school, counted over the LISD 2026–27 school days in docs/curriculum.md (172 days). The school days left
+ * after Unit 7 are a review block (id 8) on the key skills (catalog `readiness: true`).
+ *
+ *   Unit  Lessons  Sub-units  Days  Dates
+ *   1     18       4          24    Aug 12 – Sep 15, 2026
+ *   2     25       4          31    Sep 16 – Nov 5
+ *   3     12       3          17    Nov 6 – Dec 7 (spans fall break)
+ *   4     15       3          20    Dec 8 – Jan 20, 2027 (spans winter break)
+ *   5     18       3          23    Jan 21 – Feb 25
+ *   6     21       2          25    Feb 26 – Apr 12 (spans spring break)
+ *   7     11       3          16    Apr 13 – May 5
+ *   8     review   —          16    May 6 – May 27
  *
  * Every function here is pure and takes `today`; nothing reads the clock.
  * Dates are compared as local calendar days ('YYYY-MM-DD'), so time of day and time zone never matter.
@@ -11,10 +27,10 @@
  *   2. After the last day of school: null.
  *   3. If today falls inside one or more modules' date ranges, the one that started most recently.
  *      If neighboring modules share a day at their edges, the NEW module wins on that day, because that is
- *      when new material shows up in class. A break inside a module (fall break, inside Unit 4) keeps that
- *      module current: it resumes next.
- *   4. Otherwise today is in a gap (a weekend between units, winter break between Units 4 and 5, spring
- *      break between Unit 6 and STAAR review): the next module to start. If no module starts later, the last module
+ *      when new material shows up in class. A break inside a module (fall break inside Unit 3, winter break
+ *      inside Unit 4, spring break inside Unit 6) keeps that module current: it resumes next.
+ *   4. Otherwise today is in a gap between modules (this year's units run back to back, so only a weekend or
+ *      holiday could fall between two): the next module to start. If no module starts later, the last module
  *      stays current.
  *
  * Status of one standard (getPacingStatus), first match wins:
@@ -22,24 +38,24 @@
  *   'next'  it is in the module after the current one
  *   'done'  it was in an earlier module (or the year is over)
  *   'later' everything else
- * Standards repeat across modules (4.8C is in most units), which is why the order above matters.
+ * Standards repeat across modules (2.4B is in every unit), which is why the order above matters.
  */
 
 /** A local calendar day, 'YYYY-MM-DD'. */
 export type IsoDate = string
 
 export interface PacingModule {
-  /** Amplify unit number, 1–6, then 7 for STAAR review. (The app calls each a "module"; the kid-facing label is "Unit N".) */
+  /** Amplify unit number, 1–7, then 8 for the year-end review. (The app calls each a "module"; the kid-facing label is "Unit N".) */
   id: number
   /** Official unit title. */
   title: string
-  /** What Beck would call it. */
+  /** Short, kid-friendly name shown on the class-now card. */
   kidTitle: string
   /** A review block, not a curriculum unit: labeled `brand.pacing.reviewLabel` instead of "Unit N". */
   review?: boolean
   start: IsoDate
   end: IsoDate
-  /** TEKS student-expectation codes, expanded (e.g. '4.6A', '4.6B', ...). */
+  /** TEKS student-expectation codes, expanded (e.g. '2.10A', '2.10B', ...). */
   teks: string[]
 }
 
@@ -57,8 +73,8 @@ export type PacingStatus = 'now' | 'next' | 'done' | 'later'
 
 /**
  * Expand compact TEKS notation into student-expectation codes.
- *   expandTeks('4.6A–D')  -> ['4.6A', '4.6B', '4.6C', '4.6D']
- *   expandTeks('4.4H')    -> ['4.4H']
+ *   expandTeks('2.10A–D') -> ['2.10A', '2.10B', '2.10C', '2.10D']
+ *   expandTeks('2.4A')    -> ['2.4A']
  * Accepts an en dash or a hyphen.
  */
 export function expandTeks(spec: string): string[] {
@@ -87,68 +103,74 @@ export const schoolYear: { label: string; firstDay: IsoDate; lastDay: IsoDate; b
   ],
 }
 
-// Units are Amplify Desmos Math Texas, Grade 4: 6 units, 104 lessons, TEKS per lesson from Amplify's IMRA scope
-// and sequence. Neither Amplify nor LISD publishes dates, so each unit gets one school day per lesson plus a
-// pre-unit check, sub-unit quizzes, and an end-of-unit test. At that pace Units 1–4 fill semester 1 and Units
-// 5–6 end at spring break. STAAR review on the readiness standards fills the rest of the year.
+// Units are Amplify Desmos Math Texas, Grade 2 (Texas edition): 7 units, 120 lessons, TEKS per lesson from
+// Amplify's IMRA scope and sequence. Dates: see the table at the top of this file.
 export const pacingModules: PacingModule[] = [
   {
     id: 1,
-    title: 'Fraction Equivalence and Comparison',
-    kidTitle: 'Equal & Compare Fractions',
+    title: 'Working With Data and Developing Financial Literacy',
+    kidTitle: 'Graphs & money smarts',
     start: '2026-08-12',
-    end: '2026-09-08',
-    teks: teks('4.3A–D', '4.3G'),
+    end: '2026-09-15',
+    teks: teks('2.4A', '2.4B', '2.7C', '2.10A–D', '2.11A–F'),
   },
   {
     id: 2,
-    title: 'Extending Operations to Fractions',
-    kidTitle: 'Add & Subtract Fractions',
-    start: '2026-09-09',
-    end: '2026-09-25',
-    teks: teks('4.3A–B', '4.3E–F', '4.8C', '4.9A–B'),
+    title: 'Adding and Subtracting Within 100',
+    kidTitle: 'Add & subtract to 100',
+    start: '2026-09-16',
+    end: '2026-11-05',
+    teks: teks('2.4A–C', '2.5A–B', '2.7B', '2.7C'),
   },
   {
     id: 3,
-    title: 'From Hundredths to One Billion',
-    kidTitle: 'Hundredths to a Billion',
-    start: '2026-09-28',
-    end: '2026-11-10',
-    teks: teks('4.2A–H', '4.3G', '4.4A', '4.4G', '4.8C'),
+    title: 'Measuring and Solving Problems Using Length',
+    kidTitle: 'Measure it!',
+    start: '2026-11-06',
+    end: '2026-12-07',
+    teks: teks('2.4B', '2.4C', '2.7C', '2.9A–E'),
   },
   {
     id: 4,
-    title: 'Mathematical Relationships and Financial Literacy',
-    kidTitle: 'Patterns, Measuring & Money',
-    start: '2026-11-11',
-    end: '2026-12-18',
-    teks: teks('4.2A', '4.4A–B', '4.4H', '4.5A–B', '4.8A–C', '4.9A–B', '4.10A–E'),
+    title: 'Numbers to 1,200',
+    kidTitle: 'Big numbers to 1,200',
+    start: '2026-12-08',
+    end: '2027-01-20',
+    teks: teks('2.2A–F', '2.4B', '2.9C'),
   },
   {
     id: 5,
-    title: 'Multiplying and Dividing Multi-Digit Numbers',
-    kidTitle: 'Multiply & Divide',
-    start: '2027-01-05',
-    end: '2027-02-09',
-    teks: teks('4.4C–H', '4.5A', '4.5C–D', '4.8B–C'),
+    title: 'Geometry and Time',
+    kidTitle: 'Shapes, parts & time',
+    start: '2027-01-21',
+    end: '2027-02-25',
+    teks: teks('2.3A–D', '2.4B', '2.8A–E', '2.9D', '2.9G'),
   },
   {
     id: 6,
-    title: 'Angles and Properties of Shapes',
-    kidTitle: 'Angles & Shapes',
-    start: '2027-02-10',
-    end: '2027-03-12',
-    teks: teks('4.6A–D', '4.7A–E'),
+    title: 'Adding and Subtracting Within 1,000',
+    kidTitle: 'Add & subtract to 1,000',
+    start: '2027-02-26',
+    end: '2027-04-12',
+    teks: teks('2.4B–D', '2.7B'),
   },
   {
-    // Not an Amplify unit: the weeks before STAAR (late April) and after it. Readiness standards only.
     id: 7,
-    title: 'STAAR Review',
-    kidTitle: 'STAAR Tune-Up',
+    title: 'Equal Groups and Area',
+    kidTitle: 'Equal groups & area',
+    start: '2027-04-13',
+    end: '2027-05-05',
+    teks: teks('2.4A', '2.4B', '2.6A', '2.6B', '2.7A', '2.9F'),
+  },
+  {
+    // Not an Amplify unit: the school days left after Unit 7. Key skills (readiness: true) only.
+    id: 8,
+    title: 'Year-End Review',
+    kidTitle: 'Power part tune-up',
     review: true,
-    start: '2027-03-22',
+    start: '2027-05-06',
     end: '2027-05-27',
-    teks: teks('4.2B', '4.2G', '4.3D–E', '4.4A', '4.4H', '4.5A–B', '4.5D', '4.6D', '4.7C', '4.8C', '4.9A'),
+    teks: teks('2.2A', '2.2D', '2.3A–B', '2.4A–C', '2.6A–B', '2.7C', '2.8C', '2.9F', '2.10B'),
   },
 ]
 

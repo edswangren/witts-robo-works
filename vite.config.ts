@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  base: '/becks-brain-gym/',
+  base: '/witts-robo-works/',
   plugins: [react(), tailwindcss()],
   test: {
     // Unit tests only; Playwright specs live in e2e/ and run with `npm run e2e`.

@@ -82,11 +82,11 @@ export function makeChoices(correct: string, distractors: string[]): Choices {
 }
 
 export const NAMES = [
-  'Beck', 'Maya', 'Lucas', 'Ava', 'Diego', 'Zoe', 'Mateo', 'Harper', 'Jayden', 'Sofia',
+  'Witt', 'Maya', 'Lucas', 'Ava', 'Diego', 'Zoe', 'Mateo', 'Harper', 'Jayden', 'Sofia',
   'Eli', 'Nora', 'Liam', 'Aisha', 'Carlos', 'Emma', 'Noah', 'Priya', 'Owen', 'Lily',
 ] as const
 
-/** `n` different kid names (Beck shows up about as often as anyone else). */
+/** `n` different kid names (Witt shows up about as often as anyone else). */
 export function pickNames(n: number): string[] {
   return shuffle(NAMES).slice(0, n)
 }

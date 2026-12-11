@@ -4,12 +4,11 @@ import { getSessions } from '../store/sessions'
 import { getSeenTrophies, markTrophiesSeen } from '../store/trophies'
 import { allTrophies, earnedTrophyIds, TIERS, TIER_LEVEL, type Trophy } from '../data/trophies'
 import { strands, getStandardByCode } from '../data/teks-catalog'
-import { CORE_STRAND_ID, coreSkills } from '../data/core-skills'
 import { hasLevel } from '../templates/registry'
 import { brand } from '../config/brand'
 import { getStrandStyle } from '../config/strand-styles'
 import TrophyIcon from './TrophyIcon'
-import Plate from './Plate'
+import Gear from './Gear'
 import { stationName, trophyClue, trophyName } from './trophy-text'
 
 function NewTag() {
@@ -20,10 +19,11 @@ function NewTag() {
   )
 }
 
-/** One code's row in a station: its chip, title, and medal (or core badge) slots. Links to the next level to win. */
+/** One code's row in a station: its chip, title, and medal slots. Links to the next level to win. */
+type Medal = Extract<Trophy, { kind: 'medal' }>
 interface ShelfRow {
   code: string
-  trophies: Trophy[]
+  trophies: Medal[]
 }
 
 export default function TrophyCase() {
@@ -39,21 +39,15 @@ export default function TrophyCase() {
   const T = brand.trophies
   const bigWins = all.filter((t) => t.kind === 'effort' || t.kind === 'champion')
 
-  // Shelves: Core Strength first (as on the landing page), then the five stations.
-  const shelves = [
-    {
-      strandId: CORE_STRAND_ID,
-      rows: coreSkills
-        .map((c): ShelfRow => ({ code: c.code, trophies: all.filter((t) => t.kind === 'core' && t.code === c.code) }))
-        .filter((r) => r.trophies.length > 0),
-    },
-    ...strands.map((s) => ({
+  // One shelf per station.
+  const shelves = strands
+    .map((s) => ({
       strandId: s.id,
       rows: s.standards
-        .map((st): ShelfRow => ({ code: st.code, trophies: all.filter((t) => t.kind === 'medal' && t.code === st.code) }))
+        .map((st): ShelfRow => ({ code: st.code, trophies: all.filter((t): t is Medal => t.kind === 'medal' && t.code === st.code) }))
         .filter((r) => r.trophies.length > 0),
-    })),
-  ].filter((s) => s.rows.length > 0)
+    }))
+    .filter((s) => s.rows.length > 0)
 
   const pct = all.length > 0 ? (earned.size / all.length) * 100 : 0
 
@@ -103,10 +97,6 @@ export default function TrophyCase() {
             {T.tierNames[tier]}: {T.tierRule(brand.difficultyLabels[TIER_LEVEL[tier]])}
           </li>
         ))}
-        <li className="flex items-center gap-1.5">
-          <TrophyIcon trophy={{ id: '', kind: 'core', code: '' }} earned className="w-8 h-8" />
-          {T.coreBadge}: {T.coreBadgeRule}
-        </li>
       </ul>
 
       <div className="grid gap-3">
@@ -114,12 +104,11 @@ export default function TrophyCase() {
           const ids = shelf.rows.flatMap((r) => r.trophies.map((t) => t.id))
           const got = ids.filter((id) => earned.has(id)).length
           const hasFresh = ids.some((id) => fresh.has(id))
-          const isCore = shelf.strandId === CORE_STRAND_ID
           const style = getStrandStyle(shelf.strandId)
           return (
             <details key={shelf.strandId} open={hasFresh} className="group rounded-2xl border-2 border-surface-muted bg-surface-card">
               <summary className="flex items-center gap-3 min-h-16 px-3 sm:px-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-2xl">
-                <Plate strandId={shelf.strandId} className="w-11 h-11" />
+                <Gear strandId={shelf.strandId} className="w-11 h-11" />
                 <span className="flex-1 min-w-0">
                   <span className="block font-display text-xl leading-tight">{stationName(shelf.strandId)}</span>
                   <span className="block text-sm text-ink-muted font-bold">{T.stationCount(got, ids.length)}</span>
@@ -133,7 +122,7 @@ export default function TrophyCase() {
                 {shelf.rows.map((row) => {
                   const std = getStandardByCode(row.code)
                   const next = row.trophies.find((t) => !earned.has(t.id)) ?? row.trophies.at(-1)!
-                  const level = next.kind === 'medal' ? TIER_LEVEL[next.tier] : 'easy'
+                  const level = TIER_LEVEL[next.tier]
                   const rowFresh = row.trophies.some((t) => fresh.has(t.id))
                   return (
                     <li key={row.code}>
@@ -142,7 +131,7 @@ export default function TrophyCase() {
                         className="flex items-center gap-2.5 min-h-14 rounded-xl px-2 py-1.5 hover:bg-surface"
                       >
                         <span className={`shrink-0 font-bold text-sm rounded-lg px-2 py-1 tabular-nums ${style.plate}`}>
-                          {isCore ? brand.core.chip : row.code}
+                          {row.code}
                         </span>
                         <span className="flex-1 min-w-0 font-bold leading-snug">
                           {std?.title}
@@ -155,7 +144,7 @@ export default function TrophyCase() {
                               <span key={t.id}>
                                 <TrophyIcon trophy={t} earned={has} className="w-9 h-9" />
                                 <span className="sr-only">
-                                  {t.kind === 'medal' ? T.tierNames[t.tier] : T.coreBadge}: {has ? T.earned : T.notYet}
+                                  {T.tierNames[t.tier]}: {has ? T.earned : T.notYet}
                                 </span>
                               </span>
                             )

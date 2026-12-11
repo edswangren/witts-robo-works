@@ -19,7 +19,7 @@ interface ProgressStore {
   byTeks: Record<string, TeksProgress>
 }
 
-const STORAGE_KEY = storageKey('progress') // 'bbg-progress'
+const STORAGE_KEY = storageKey('progress') // 'wrw-progress'
 
 function load(): ProgressStore {
   try {
@@ -54,7 +54,7 @@ function update(
   difficulty: Difficulty,
   attempted: number,
   correct: number,
-  setScore: number | null,
+  setScore: number,
 ) {
   const store = load()
   const existing = store.byTeks[teksCode] ?? {
@@ -68,7 +68,7 @@ function update(
   existing.attempted += attempted
   existing.correct += correct
   existing.lastPracticed = new Date().toISOString()
-  if (setScore !== null && setScore > existing.bestStreak) existing.bestStreak = setScore
+  if (setScore > existing.bestStreak) existing.bestStreak = setScore
 
   const diffStats = existing.byDifficulty[difficulty] ?? { attempted: 0, correct: 0 }
   diffStats.attempted += attempted
@@ -80,9 +80,8 @@ function update(
 }
 
 /**
- * Record a finished set on a code. `attempted`/`correct` count only the reps on that code (a Warm-Up set's
- * stretch reps are recorded on their core skills with recordReps). `setScore` is the whole set's score out
- * of 10, which is what the PR (`bestStreak`) tracks; it defaults to `correct`.
+ * Record a finished build (set) on a code. `setScore` is the build's score out of 10, which is what the
+ * best build (`bestStreak`) tracks; it defaults to `correct`.
  */
 export function recordSession(
   teksCode: string,
@@ -92,11 +91,6 @@ export function recordSession(
   setScore = correct,
 ) {
   update(teksCode, difficulty, attempted, correct, setScore)
-}
-
-/** Record reps on a code that weren't a whole set (stretch reps on a core skill). Leaves the PR alone. */
-export function recordReps(code: string, difficulty: Difficulty, attempted: number, correct: number) {
-  if (attempted > 0) update(code, difficulty, attempted, correct, null)
 }
 
 export function getAccuracy(teksCode: string): number | null {

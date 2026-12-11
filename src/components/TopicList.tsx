@@ -5,7 +5,7 @@ import { hasTemplates } from '../templates/registry'
 import { getAccuracy } from '../store/progress'
 import { brand } from '../config/brand'
 import { getStrandStyle } from '../config/strand-styles'
-import Plate from './Plate'
+import Gear from './Gear'
 import BackLink from './BackLink'
 import { accuracyBadgeClass } from '../config/score-styles'
 import { getPacingStatus, type PacingStatus } from '../data/pacing'
@@ -37,7 +37,7 @@ export default function TopicList() {
     <div>
       <BackLink to="/">{brand.ui.allStrands}</BackLink>
       <div className="flex items-center gap-4 mt-2 mb-6">
-        <Plate strandId={strand.id} className="w-20 h-20" />
+        <Gear strandId={strand.id} className="w-20 h-20" />
         <div className="min-w-0">
           <h1 className="text-4xl leading-none">{station}</h1>
           <p className="text-ink-muted mt-1">
@@ -68,8 +68,8 @@ export default function TopicList() {
                   <span className="flex flex-wrap gap-1.5 mb-1">
                     {std.readiness && (
                       <span className="rounded-full px-2 py-0.5 text-xs font-bold bg-ink text-white">
-                        <span aria-hidden="true">{brand.core.bigLift}</span>
-                        <span className="sr-only">{brand.core.bigLiftLabel}</span>
+                        <span aria-hidden="true">{brand.keySkill.badge}</span>
+                        <span className="sr-only">{brand.keySkill.label}</span>
                       </span>
                     )}
                     {badge && (

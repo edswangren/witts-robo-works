@@ -37,7 +37,7 @@ export function randStep(min: number, max: number, step: number): number {
   return randInt(Math.ceil(min / step), Math.floor(max / step)) * step
 }
 
-export const KID_NAMES = ['Beck', 'Ana', 'Mateo', 'Priya', 'Jayden', 'Sofia', 'Eli', 'Zoe', 'Diego', 'Kai', 'Lena', 'Marcus', 'Ivy', 'Omar'] as const
+export const KID_NAMES = ['Witt', 'Ana', 'Mateo', 'Priya', 'Jayden', 'Sofia', 'Eli', 'Zoe', 'Diego', 'Kai', 'Lena', 'Marcus', 'Ivy', 'Omar'] as const
 
 /** 1234567 -> "1,234,567" */
 export function fmtNum(n: number): string {

@@ -3,9 +3,9 @@
  * Run it from the repo root (copies it out with absolute imports, then runs only that copy):
  *
  *   D=$(mktemp -d) && sed "s|'../../../src/|'$PWD/src/|" .claude/skills/add-templates/dump-samples.ts > "$D/dump.test.ts" \
- *     && TEKS=4.7C N=6 npx vitest run --root "$D"
+ *     && TEKS=2.4C N=6 npx vitest run --root "$D"
  *
- * Writes every template for TEKS, N problems each, to $OUT (default: <tmpdir>/bbg-samples-<code>.txt).
+ * Writes every template for TEKS, N problems each, to $OUT (default: <tmpdir>/wrw-samples-<code>.txt).
  */
 import { it } from 'vitest'
 import { writeFileSync } from 'node:fs'
@@ -25,6 +25,7 @@ it.skipIf(!code)('dump samples', () => {
     for (let i = 0; i < n; i++) {
       const p = t.generate()
       out.push(`\n#${i + 1} Q: ${p.questionText}`)
+      if (p.speak) out.push(`   speak: ${p.speak}`)
       if (p.choices) out.push(`   choices: ${p.choices.map((c) => (c === p.correctAnswer ? `[${c}]` : c)).join(' | ')}`)
       out.push(`   A: ${p.correctAnswer}${p.acceptableAnswers ? `  (also: ${p.acceptableAnswers.join(', ')})` : ''}`)
       if (p.hint) out.push(`   hint: ${p.hint}`)
@@ -37,7 +38,7 @@ it.skipIf(!code)('dump samples', () => {
       }
     }
   }
-  const file = process.env.OUT ?? join(tmpdir(), `bbg-samples-${code}.txt`)
+  const file = process.env.OUT ?? join(tmpdir(), `wrw-samples-${code}.txt`)
   writeFileSync(file, out.join('\n') + '\n')
   console.log(`Wrote ${file}`)
 })

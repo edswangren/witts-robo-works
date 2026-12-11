@@ -3,7 +3,7 @@ import { getSessions } from './sessions'
 export interface WeakSpot {
   /** Same as teksCode; kept for older callers. */
   templateId: string
-  /** A Grade 4 TEKS code or a core-skill code. */
+  /** A TEKS code. */
   teksCode: string
   errorCount: number
   totalSeen: number
@@ -11,9 +11,8 @@ export interface WeakSpot {
 }
 
 /**
- * Error rate per code across all sets. Sessions with `reps` count each rep under its own code, so a missed
- * stretch rep counts against its core skill, not the standard the set was on. Older sessions count every
- * rep under the set's code.
+ * Error rate per code across all builds (sets). Sessions with `reps` count each problem under its own code;
+ * sessions without them count every problem under the set's code.
  */
 export function getWeakSpots(limit = 10): WeakSpot[] {
   const tally = new Map<string, { errors: number; total: number }>()

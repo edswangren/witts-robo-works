@@ -44,14 +44,14 @@ export function fmtMoney(cents: number): string {
   return `$${fmtHundredths(cents, 2)}`
 }
 
-const KIDS = ['Beck', 'Mia', 'Leo', 'Ava', 'Diego', 'Zoe', 'Mateo', 'Lily', 'Jalen', 'Sofia', 'Eli', 'Priya', 'Noah', 'Camila', 'Owen', 'Maya']
+const KIDS = ['Witt', 'Mia', 'Leo', 'Ava', 'Diego', 'Zoe', 'Mateo', 'Lily', 'Jalen', 'Sofia', 'Eli', 'Priya', 'Noah', 'Camila', 'Owen', 'Maya']
 
-/** `n` different kid names. Beck shows up often since the app is his. */
+/** `n` different kid names. Witt shows up often since the app is his. */
 export function kids(n: number): string[] {
   const pool = shuffle(KIDS)
   if (Math.random() < 0.3) {
-    pool.splice(pool.indexOf('Beck'), 1)
-    pool.unshift('Beck')
+    pool.splice(pool.indexOf('Witt'), 1)
+    pool.unshift('Witt')
   }
   return pool.slice(0, n)
 }

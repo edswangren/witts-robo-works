@@ -1,16 +1,16 @@
 import { storageKey } from '../config/brand'
 
 /**
- * Which trophies Beck has already seen in the Trophy Case. Trophies themselves are derived from the workout
+ * Which trophies Witt has already seen in the Trophy Case. Trophies themselves are derived from the build
  * log (src/data/trophies.ts); this only drives the "New!" tags and the tab bar dot. Losing it just marks
- * everything new again, so it never costs Beck a trophy.
+ * everything new again, so it never costs Witt a trophy.
  */
 interface TrophyStore {
   version: 1
   seen: string[]
 }
 
-const STORAGE_KEY = storageKey('trophies') // 'bbg-trophies'
+const STORAGE_KEY = storageKey('trophies') // 'wrw-trophies'
 
 function load(): TrophyStore {
   try {

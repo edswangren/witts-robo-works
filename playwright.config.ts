@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 /**
  * E2E suite (e2e/). Runs against `vite preview` of a build made with `--mode test`, which is identical
  * to the production build except for the test-only hooks in PracticeSession (see e2e/fixtures.ts).
- * The base path matches production: /becks-brain-gym/.
+ * The base path matches production: /witts-robo-works/.
  *
  * Two projects: desktop Chromium, and an iPhone on WebKit (the narrowest viewport and the second
  * engine). practice-all (every template once) is a phone-layout check, so it runs on the phone only;
@@ -13,7 +13,7 @@ import { defineConfig, devices } from '@playwright/test'
  */
 // E2E_PORT lets parallel worktrees run E2E at the same time.
 const PORT = Number(process.env.E2E_PORT ?? 4317)
-const BASE_URL = `http://localhost:${PORT}/becks-brain-gym/`
+const BASE_URL = `http://localhost:${PORT}/witts-robo-works/`
 
 export default defineConfig({
   testDir: './e2e',

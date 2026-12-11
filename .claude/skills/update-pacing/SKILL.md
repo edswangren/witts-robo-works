@@ -1,7 +1,7 @@
 ---
 name: update-pacing
-description: Update the class pacing calendar (src/data/pacing.ts and docs/curriculum.md) so the app's "This week in class" card and topic badges match what Beck's class is actually doing. Use for a new school year, or when the parent says the class is ahead of, behind, or different from the calendar.
-when_to_use: "Triggers: 'new school year', 'Beck's class is on fractions now', 'they skipped/finished module X', 'the app says the wrong unit', 'update the calendar', July or August setup."
+description: Update the Grade 2 class pacing calendar (src/data/pacing.ts and docs/curriculum.md) in Witt's Robo Works so the "class now" card and topic badges match what Witt's class is actually doing (Amplify Desmos Math Texas, Grade 2). Use for a new school year, or when the parent says Witt's class is ahead of, behind, or different from the calendar.
+when_to_use: "Triggers: 'new school year', 'Witt's class is on money/clocks now', 'they skipped/finished unit X', 'the app says the wrong unit', 'update the calendar', July or August setup."
 argument-hint: "[what the class is doing now, or 'new year 2027-28']"
 ---
 
@@ -9,13 +9,13 @@ argument-hint: "[what the class is doing now, or 'new year 2027-28']"
 
 Input: $ARGUMENTS
 
-`src/data/pacing.ts` drives the Landing "class now" card (current module, quick-start buttons, "Up next") and the "In class now" and "Coming up" badges on topic rows. The rules for picking the current module are in the comment at the top of `pacing.ts`; read them first. `docs/curriculum.md` is the human-readable copy of the same table, plus where the dates came from. Keep the two in sync.
+`src/data/pacing.ts` drives the Landing "class now" card (current unit, quick-start buttons, "Up next"; the code calls a unit a "module") and the "In class now" and "Coming up" badges on topic rows. The rules for picking the current module are in the comment at the top of `pacing.ts`; read them first. `docs/curriculum.md` is the human-readable copy of the same table, plus where the dates came from. Keep the two in sync.
 
 ## Get the facts from the parent first
 
 The district pacing guide is behind a login, so the parent is the best source. Ask before searching the web:
 
-- What is the class working on right now? A homework topic, a module number, or a photo description is enough.
+- What is the class working on right now? A homework topic, an Amplify unit or lesson number (e.g. 5.12), or a photo description is enough. `docs/curriculum.md` lists each unit's sub-units and lesson ranges.
 - About when did it start, and is anything known about what's next?
 - For a new year: the first and last days, the break dates, and any teacher newsletter dates.
 
@@ -37,12 +37,12 @@ Goal: on today's date (and the next few weeks), `getCurrentModule(today)` return
 
 ## B. New school year
 
-Beck moves up a grade each year. If the new year is a new grade (grade 5 in 2027–28), do `/new-grade` first; it creates the new catalog and pacing. Then use this section to fill in the dates.
+Witt moves up a grade each year. If the new year is a new grade (Grade 3 in 2027–28), do `/new-grade` first; it creates the new catalog and pacing. Then use this section to fill in the dates.
 
-1. In `docs/curriculum.md`, update the "Researched" date and the re-verify note. Texas replaces STAAR with the SST starting in 2027–28, so check the test format section too. Then fill in the pacing table and the calendar list.
+1. In `docs/curriculum.md`, update the "Researched" date and the re-verify note. Then fill in the pacing table and the calendar list. Amplify's day counts are login-only, so estimate the same way (method in `docs/curriculum.md`): one school day per lesson, plus a pre-unit check, one quiz per sub-unit, and an end-of-unit assessment, counted over the LISD calendar. Leftover days after the last unit become the review block (`review: true`) holding the key skills. Use the Texas-edition Grade 2 units, not the national edition.
 2. In `src/data/pacing.ts`:
    - Set `schoolYear` (`label`, `firstDay`, `lastDay`, `breaks`). A new kind of break means extending the `BreakId` union and adding its copy in `brand.pacing.eyebrowBreak`.
-   - Set `pacingModules` (`id`, official `title`, kid-friendly `kidTitle`, `start`, `end`, and `teks` written with `teks('4.6A–D', ...)` range notation).
+   - Set `pacingModules` (`id`, official `title`, kid-friendly `kidTitle`, `start`, `end`, and `teks` written with `teks('2.11A–F', ...)` range notation).
    - Update the header comment's year and examples.
 3. In `src/config/brand.ts`, set `pacing.moduleBlurbs` (one short kid line per module id) and `pacing.eyebrowBeforeYear`.
 4. Rewrite the date-based cases in `src/__tests__/pacing.test.ts` for the new calendar. Keep one test per rule: a mid-module day, each shared boundary day, first and last module days, each break, the gap between modules, before the first day, after the last module (it stays current), after the last day (null), and the ending-soon window. Update the hardcoded `firstDay`, `lastDay`, and module TEKS assertions.

@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Verify everything (unit tests, lint, build, E2E), commit, and push to main, which deploys Beck's Brain Gym to GitHub Pages. Then watch the Actions run and check the live site. Use only when the parent asks to ship, deploy, publish, or push.
+description: Verify everything (unit tests, lint, build, E2E), commit, and push to main, which deploys Witt's Robo Works (Grade 2) to GitHub Pages at https://edswangren.github.io/witts-robo-works/. Then watch the Actions run and check the live site. Use only when the parent asks to ship, deploy, publish, or push Witt's app.
 disable-model-invocation: true
 argument-hint: "[optional commit message]"
 allowed-tools:
@@ -33,7 +33,7 @@ git log --oneline -5
 ```
 
 - The branch is `main`. This repo ships straight from `main`; there are no PRs.
-- Public repo check: skim the diff for anything beyond the approved details (first name and nickname, school, Titans, navy and silver). That means last names, teacher names, real scores, and anything pasted from the parent's messages. Stop and ask if you find any.
+- Public repo check: skim the diff for anything beyond the approved details (Witten, Witt, River Place Elementary, Leander ISD; "Beck" is fine in docs). That means last names, teacher names, real scores, photos, addresses, and anything pasted from the parent's messages. Stop and ask if you find any.
 - Nothing generated gets committed: `dist/`, `dist-e2e/`, `playwright-report/`, `test-results/`, `.claude/settings.local.json`, `CLAUDE.local.md`. `.gitignore` covers them; check that `git status` agrees.
 
 ## 2. Verify
@@ -52,19 +52,20 @@ npm run e2e
 ## 3. Commit
 
 - Stage files by name (`git add <paths>`). Don't use `git add -A` blindly.
-- Write a short, imperative subject (for example, "Add 4.3D benchmark-fraction templates"), plus a body only if the why isn't obvious.
+- Write a short, imperative subject (for example, "Add 2.5A coin-counting templates"), plus a body only if the why isn't obvious.
 
 ## 4. Push
 
 ```bash
+git remote get-url origin   # must be edswangren/witts-robo-works; this repo started as a copy of Beck's, so never push to becks-brain-gym
 git push origin main
 ```
 
 First push ever (the GitHub repo or `origin` doesn't exist yet): confirm with the parent before creating a public repo, then:
 
 ```bash
-gh repo create edswangren/becks-brain-gym --public --source . --remote origin
-gh api -X POST repos/edswangren/becks-brain-gym/pages -f build_type=workflow   # Pages source = GitHub Actions
+gh repo create edswangren/witts-robo-works --public --source . --remote origin
+gh api -X POST repos/edswangren/witts-robo-works/pages -f build_type=workflow   # Pages source = GitHub Actions
 git push -u origin main
 ```
 
@@ -83,13 +84,13 @@ gh run watch <run-id> --exit-status
 ## 6. Check the live site
 
 ```bash
-curl -sSf -o /dev/null -w '%{http_code}\n' https://edswangren.github.io/becks-brain-gym/
-curl -sS https://edswangren.github.io/becks-brain-gym/ | grep -o '/becks-brain-gym/assets/[^"]*\.js'
+curl -sSf -o /dev/null -w '%{http_code}\n' https://edswangren.github.io/witts-robo-works/
+curl -sS https://edswangren.github.io/witts-robo-works/ | grep -o '/witts-robo-works/assets/[^"]*\.js'
 ```
 
-- Expect a 200, and an asset path under `/becks-brain-gym/assets/` that matches `dist/index.html` from your local build. Pages can serve the old page for a few minutes, so retry before worrying.
+- Expect a 200, and an asset path under `/witts-robo-works/assets/` that matches `dist/index.html` from your local build. Pages can serve the old page for a few minutes, so retry before worrying.
 - A blank page with 404s on `/assets/...` means the Vite `base` doesn't match the repo name.
-- For a UI change, open `https://edswangren.github.io/becks-brain-gym/#/` in a browser at phone width and check the changed screen.
+- For a UI change, open `https://edswangren.github.io/witts-robo-works/#/` in a browser at phone width and check the changed screen.
 
 ## 7. Report
 

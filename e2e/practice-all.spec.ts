@@ -8,12 +8,10 @@
  */
 import { strands } from '../src/data/teks-catalog'
 import { getTemplatesForTeks } from '../src/templates/registry'
-import { coreSkills } from '../src/data/core-skills'
 import {
   test,
   expect,
   go,
-  noStretch,
   answer,
   answerBox,
   choiceGroup,
@@ -36,25 +34,20 @@ const DIFFICULTIES = ['easy', 'medium', 'hard'] as const
  */
 const KNOWN_TEMPLATE_ISSUES: Record<string, string> = {}
 
-/** Grade 4 standards plus core skills (Grade 3 foundations). */
-// Stretch reps (core reps opening a Warm-Up set) are covered by core.spec; here rep N is template N.
-test.beforeEach(async ({ page }) => {
-  await noStretch(page)
-})
-
-const codes = [...strands.flatMap((s) => s.standards.map((st) => st.code)), ...coreSkills.map((s) => s.code)]
+/** Every Grade 2 standard in the catalog; rep N is template N. */
+const codes = strands.flatMap((s) => s.standards.map((st) => st.code))
 
 for (const code of codes) {
   for (const d of DIFFICULTIES) {
     const ids = getTemplatesForTeks(code, d).map((t) => t.id)
-    if (ids.length === 0) continue // core skills have no Beast Mode
+    if (ids.length === 0) continue // not every code has every level
     test(`${code} ${d}: every template renders cleanly`, async ({ page }) => {
       await go(page, `/practice/${code}?d=${d}`)
-      await expect(page.getByRole('group', { name: 'How heavy?' }).getByRole('button', { pressed: true })).toHaveCount(1)
+      await expect(page.getByRole('group', { name: 'Pick a level' }).getByRole('button', { pressed: true })).toHaveCount(1)
 
       for (let rep = 1; rep <= ids.length; rep++) {
         const where = `(${code} ${d}, rep ${rep})`
-        await expect(page.getByText(`Rep ${rep} of ${TOTAL_REPS}`)).toBeVisible()
+        await expect(page.getByText(`Part ${rep} of ${TOTAL_REPS}`)).toBeVisible()
         const p = await currentProblem(page)
         expect(p.templateId, `round-robin order ${where}`).toBe(ids[rep - 1])
         const known = KNOWN_TEMPLATE_ISSUES[p.templateId]
@@ -86,10 +79,10 @@ for (const code of codes) {
         }
 
         // Open the hint (when the rep has one) so its text is checked too.
-        const hintBtn = page.getByRole('button', { name: 'Need a spot?' })
+        const hintBtn = page.getByRole('button', { name: 'Ask Sprocket' })
         if (await hintBtn.count()) {
           await hintBtn.click()
-          const hint = page.getByText('Volt spots you:').locator('..')
+          const hint = page.getByText('Sprocket says:').locator('..')
           await expect(hint).toBeVisible()
           if (!known) expect(await hint.innerText(), `hint text ${ctx}`).not.toMatch(BROKEN_TEXT)
         }

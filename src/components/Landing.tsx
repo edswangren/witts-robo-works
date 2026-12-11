@@ -7,9 +7,8 @@ import { getSessions, type Session } from '../store/sessions'
 import { brand, pick } from '../config/brand'
 import { getStrandStyle } from '../config/strand-styles'
 import Mascot from './Mascot'
-import Plate from './Plate'
+import Gear from './Gear'
 import ClassNowCard from './ClassNowCard'
-import CoreStationCard from './CoreStationCard'
 import { earnedTrophyIds } from '../data/trophies'
 
 /** Consecutive days (ending today or yesterday) with at least one finished set. */
@@ -80,7 +79,6 @@ export default function Landing() {
       <ClassNowCard today={today} />
 
       <h2 className="text-2xl mb-3">{brand.ui.stationsTitle}</h2>
-      <CoreStationCard />
       <ul className="grid gap-3 sm:grid-cols-2">
         {strands.map((s) => {
           const style = getStrandStyle(s.id)
@@ -96,7 +94,7 @@ export default function Landing() {
                 to={`/strand/${s.id}`}
                 className="group flex items-center gap-4 h-full rounded-2xl border-2 border-surface-muted bg-surface-card p-4 transition-[border-color,transform] duration-150 hover:border-ink/25 active:scale-[0.98]"
               >
-                <Plate strandId={s.id} className="w-14 h-14 sm:w-16 sm:h-16" />
+                <Gear strandId={s.id} className="w-14 h-14 sm:w-16 sm:h-16" />
                 <div className="flex-1 min-w-0">
                   <h3 className="text-xl leading-tight">{station}</h3>
                   <p className="text-sm text-ink-muted">
