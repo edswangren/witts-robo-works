@@ -1,34 +1,27 @@
 import type { ProblemTemplate, Difficulty } from './types'
-import { teks42Templates } from './strand-1/teks-4.2'
-import { teks43Templates } from './strand-1/teks-4.3'
-import { teks44Templates } from './strand-1/teks-4.4'
-import { teks45Templates } from './strand-2/teks-4.5'
-import { teks46Templates } from './strand-3/teks-4.6'
-import { teks47Templates } from './strand-3/teks-4.7'
-import { teks48Templates } from './strand-3/teks-4.8'
-import { teks49Templates } from './strand-4/teks-4.9'
-import { teks410Templates } from './strand-5/teks-4.10'
-import { coreNumberTemplates } from './core/number'
-import { coreMultiplyTemplates } from './core/multiply'
-import { coreFractionTemplates } from './core/fractions'
-import { coreMeasureDataTemplates } from './core/measure-data'
+import { teks22Templates } from './strand-1/teks-2.2'
+import { teks23Templates } from './strand-1/teks-2.3'
+import { teks24Templates } from './strand-1/teks-2.4'
+import { teks25Templates } from './strand-1/teks-2.5'
+import { teks26Templates } from './strand-1/teks-2.6'
+import { teks27Templates } from './strand-2/teks-2.7'
+import { teks28Templates } from './strand-3/teks-2.8'
+import { teks29Templates } from './strand-3/teks-2.9'
+import { teks210Templates } from './strand-4/teks-2.10'
+import { teks211Templates } from './strand-5/teks-2.11'
 
-// All Grade 4 template files are wired here. Content agents fill the arrays; this file should not need edits.
+// All Grade 2 template files are wired here. Content agents fill the arrays; this file should not need edits.
 const allTemplates: ProblemTemplate[] = [
-  ...teks42Templates,
-  ...teks43Templates,
-  ...teks44Templates,
-  ...teks45Templates,
-  ...teks46Templates,
-  ...teks47Templates,
-  ...teks48Templates,
-  ...teks49Templates,
-  ...teks410Templates,
-  // Core skills (Grade 3 foundations, src/data/core-skills.ts)
-  ...coreNumberTemplates,
-  ...coreMultiplyTemplates,
-  ...coreFractionTemplates,
-  ...coreMeasureDataTemplates,
+  ...teks22Templates,
+  ...teks23Templates,
+  ...teks24Templates,
+  ...teks25Templates,
+  ...teks26Templates,
+  ...teks27Templates,
+  ...teks28Templates,
+  ...teks29Templates,
+  ...teks210Templates,
+  ...teks211Templates,
 ]
 
 const byTeks = new Map<string, ProblemTemplate[]>()
@@ -56,7 +49,7 @@ export function getAllTemplates(): ProblemTemplate[] {
   return allTemplates
 }
 
-/** True if a code has templates at this level (core skills have no Beast Mode, some Grade 4 codes lack one). */
+/** True if a code has templates at this level (some codes lack a Turbo level). */
 export function hasLevel(teksCode: string, difficulty: Difficulty): boolean {
   return getTemplatesForTeks(teksCode, difficulty).length > 0
 }

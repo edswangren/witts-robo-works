@@ -6,7 +6,6 @@ import { describe, it, expect } from 'vitest'
 import { getAllTemplates, getAllTeksCodes, getTemplatesForTeks } from '../templates/registry'
 import { checkAnswer, parseFractionValue, parseMoney } from '../templates/validator'
 import { strands, getStrandForCode } from '../data/teks-catalog'
-import { coreSkills, getCoreSkill, CORE_STRAND_ID } from '../data/core-skills'
 import type { AnswerFormat, Difficulty } from '../templates/types'
 import { assertValidFigureSvg } from './helpers/xml'
 
@@ -23,12 +22,16 @@ function choiceValue(choice: string): number {
 }
 
 describe('Catalog', () => {
-  it('has the five Grade 4 strands', () => {
+  it('has the five Grade 2 strands', () => {
     expect(strands.map((s) => s.id)).toEqual([1, 2, 3, 4, 5])
-    expect(strands.flatMap((s) => s.teks)).toEqual(['4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '4.9', '4.10'])
+    expect(strands.flatMap((s) => s.teks)).toEqual(['2.2', '2.3', '2.4', '2.5', '2.6', '2.7', '2.8', '2.9', '2.10', '2.11'])
   })
 
-  it('standard codes are unique and belong to their strand TEKS (e.g. 4.2A in the strand with 4.2)', () => {
+  it('lists all 43 Grade 2 student expectations', () => {
+    expect(strands.flatMap((s) => s.standards).length).toBe(43)
+  })
+
+  it('standard codes are unique and belong to their strand TEKS (e.g. 2.2A in the strand with 2.2)', () => {
     const seen = new Set<string>()
     for (const s of strands) {
       for (const st of s.standards) {
@@ -40,28 +43,6 @@ describe('Catalog', () => {
       }
     }
   })
-})
-
-describe('Core skills catalog', () => {
-  const grade4 = new Set(strands.flatMap((s) => s.standards.map((st) => st.code)))
-
-  it('codes are unique Grade 3 codes and every skill powers real Grade 4 codes', () => {
-    const codes = coreSkills.map((s) => s.code)
-    expect(new Set(codes).size).toBe(codes.length)
-    for (const s of coreSkills) {
-      expect(s.code).toMatch(/^3\.\d+[A-Z]$/)
-      expect(s.title.trim()).not.toBe('')
-      expect(s.powers.length, `${s.code} powers nothing`).toBeGreaterThan(0)
-      for (const c of s.powers) expect(grade4.has(c), `${s.code} powers unknown code ${c}`).toBe(true)
-    }
-  })
-
-  for (const s of coreSkills) {
-    it(`${s.code}: has easy and medium templates`, () => {
-      expect(getTemplatesForTeks(s.code, 'easy').length).toBeGreaterThanOrEqual(2)
-      expect(getTemplatesForTeks(s.code, 'medium').length).toBeGreaterThanOrEqual(1)
-    })
-  }
 })
 
 describe('Template registry', () => {
@@ -87,13 +68,8 @@ describe('Template registry', () => {
       expect(t.title.trim()).not.toBe('')
       expect(DIFFICULTIES).toContain(t.difficulty)
       expect(FORMATS).toContain(t.answerFormat)
-      if (getCoreSkill(t.teksCode)) {
-        expect(t.strand, `core skill ${t.teksCode} uses CORE_STRAND_ID`).toBe(CORE_STRAND_ID)
-        expect(t.difficulty, 'core skills have easy and medium levels only').not.toBe('hard')
-        return
-      }
       const strand = getStrandForCode(t.teksCode)
-      expect(strand, `teksCode ${t.teksCode} is not in src/data/teks-catalog.ts or src/data/core-skills.ts`).toBeDefined()
+      expect(strand, `teksCode ${t.teksCode} is not in src/data/teks-catalog.ts`).toBeDefined()
       expect(t.strand).toBe(strand!.id)
     })
   }
@@ -122,7 +98,7 @@ describe(`Template smoke test: every template generates ${GENERATIONS_PER_TEMPLA
         expect(p.correctAnswer.trim(), ctx).not.toBe('')
         expect(p.answerFormat, ctx).toBe(template.answerFormat)
 
-        const texts = [p.questionText, p.questionLatex, p.correctAnswer, p.hint, p.checkWork, p.checkWorkLatex, ...(p.acceptableAnswers ?? [])]
+        const texts = [p.questionText, p.speak, p.questionLatex, p.correctAnswer, p.hint, p.checkWork, p.checkWorkLatex, ...(p.acceptableAnswers ?? [])]
         for (const s of texts) {
           if (s !== undefined) expect(s, ctx).not.toMatch(BAD_TEXT)
         }

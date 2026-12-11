@@ -30,6 +30,13 @@ export interface GeneratedProblem {
    * (the option text, not a letter). Shuffle the order; options must be unique. Plain text only.
    */
   choices?: string[]
+  /**
+   * Optional read-aloud text for the "Read it to me" button, when questionText would read badly through
+   * speech synthesis (blanks, symbols, or wording that only makes sense with the figure). Plain words only.
+   * When absent, the app speaks questionText through src/utils/speech.ts `toSpeech()`, which already reads
+   * + − = > < ¢ $ and blanks (___ or □) aloud.
+   */
+  speak?: string
 }
 
 export interface ProblemTemplate {

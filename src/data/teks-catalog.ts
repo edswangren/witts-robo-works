@@ -1,103 +1,100 @@
-import { getCoreSkill } from './core-skills'
-
 export interface TeksStandard {
   code: string
   title: string
   description: string
-  /** Readiness standard: the most heavily tested on STAAR (docs/curriculum.md). */
+  /** Key skill: feeds a Grade 3 readiness standard (docs/curriculum.md). Shown as a "★" badge. */
   readiness?: boolean
 }
 
 export interface TeksStrand {
   id: number
   name: string
-  /** Knowledge-and-skills statements in this strand, e.g. ['4.2', '4.3', '4.4']. */
+  /** Knowledge-and-skills statements in this strand, e.g. ['2.2', '2.3']. */
   teks: string[]
-  /** Student expectations, e.g. { code: '4.2A', ... }. Colors come from src/config/strand-styles.ts. */
+  /** Student expectations, e.g. { code: '2.2A', ... }. Colors come from src/config/strand-styles.ts. */
   standards: TeksStandard[]
 }
 
-// Grade 4 TEKS student expectations (19 TAC §111.6). 4.1 process standards are not listed (not assessed alone).
+// Grade 2 TEKS student expectations (19 TAC §111.4). 2.1 process standards are not listed (not assessed alone).
+// Grade 2 has no state test; `readiness` marks the "key skills" that feed the Grade 3 readiness standards
+// (docs/curriculum.md).
 export const strands: TeksStrand[] = [
   {
     id: 1,
     name: 'Number & Operations',
-    teks: ['4.2', '4.3', '4.4'],
+    teks: ['2.2', '2.3', '2.4', '2.5', '2.6'],
     standards: [
-      { code: '4.2A', title: 'Place value ×10 and ÷10', description: 'Each place is 10 times the place to its right and 1/10 of the place to its left' },
-      { code: '4.2B', title: 'Expanded notation', description: 'Write whole numbers to 1,000,000,000 and decimals to hundredths in expanded form and standard form', readiness: true },
-      { code: '4.2C', title: 'Compare big numbers', description: 'Compare and order whole numbers to 1,000,000,000 using >, <, or =' },
-      { code: '4.2D', title: 'Rounding', description: 'Round whole numbers to a given place through the hundred thousands' },
-      { code: '4.2E', title: 'Decimals & money', description: 'Represent tenths and hundredths with models and money' },
-      { code: '4.2F', title: 'Compare decimals', description: 'Compare and order decimals to the hundredths' },
-      { code: '4.2G', title: 'Decimals ↔ fractions', description: 'Relate decimals to fractions that name tenths and hundredths', readiness: true },
-      { code: '4.2H', title: 'Decimals on a number line', description: 'Name the decimal for a point on a number line' },
-      { code: '4.3A', title: 'Unit fractions', description: 'Write a/b as a sum of 1/b fractions, including when a > b' },
-      { code: '4.3B', title: 'Decompose fractions', description: 'Break a fraction into a sum of fractions with the same denominator in more than one way' },
-      { code: '4.3C', title: 'Equivalent fractions', description: 'Decide if two fractions are equivalent' },
-      { code: '4.3D', title: 'Compare fractions', description: 'Compare fractions with different numerators and denominators using >, =, or <', readiness: true },
-      { code: '4.3E', title: 'Add & subtract fractions', description: 'Add and subtract fractions with like denominators', readiness: true },
-      { code: '4.3F', title: 'Benchmark fractions', description: 'Check if fraction sums and differences make sense using 0, 1/4, 1/2, 3/4, and 1' },
-      { code: '4.3G', title: 'Fractions on a number line', description: 'Show fractions and decimals as distances from zero on a number line' },
-      { code: '4.4A', title: 'Add & subtract', description: 'Add and subtract whole numbers and decimals to hundredths with the standard algorithm', readiness: true },
-      { code: '4.4B', title: 'Multiply by 10 & 100', description: 'Find products of a number and 10 or 100' },
-      { code: '4.4C', title: 'Area models & arrays', description: 'Represent 2-digit × 2-digit products with arrays, area models, or equations; perfect squares to 15 × 15' },
-      { code: '4.4D', title: 'Multiply', description: 'Multiply up to 4-digit × 1-digit and 2-digit × 2-digit' },
-      { code: '4.4E', title: 'Model division', description: 'Represent division of up to 4-digit by 1-digit numbers with arrays, area models, or equations' },
-      { code: '4.4F', title: 'Divide', description: 'Divide up to a 4-digit dividend by a 1-digit divisor' },
-      { code: '4.4G', title: 'Estimate', description: 'Round to 10, 100, or 1,000 or use compatible numbers to estimate' },
-      { code: '4.4H', title: 'Multiply & divide word problems', description: 'One- and two-step multiplication and division problems, including remainders', readiness: true },
+      { code: '2.2A', title: 'Build numbers', description: 'Compose and decompose numbers up to 1,200 as thousands, hundreds, tens, and ones in more than one way', readiness: true },
+      { code: '2.2B', title: 'Number forms', description: 'Use standard, word, and expanded forms for numbers up to 1,200' },
+      { code: '2.2C', title: 'More or less', description: 'Make a number that is greater than or less than a given number up to 1,200' },
+      { code: '2.2D', title: 'Compare numbers', description: 'Compare and order numbers up to 1,200 using words and >, <, or =', readiness: true },
+      { code: '2.2E', title: 'Place it on a number line', description: 'Find where a number goes on an open number line' },
+      { code: '2.2F', title: 'Read a number line', description: 'Name the number at a point on a number line' },
+      { code: '2.3A', title: 'Halves, fourths, eighths', description: 'Split shapes into equal parts and name the parts with words', readiness: true },
+      { code: '2.3B', title: 'More parts, smaller parts', description: 'The more equal parts a whole is cut into, the smaller each part', readiness: true },
+      { code: '2.3C', title: 'Count the parts', description: 'Count fractional parts past one whole and know how many parts make one whole' },
+      { code: '2.3D', title: 'Equal or not?', description: 'Tell examples and non-examples of halves, fourths, and eighths' },
+      { code: '2.4A', title: 'Fast facts', description: 'Add and subtract within 20 with automaticity', readiness: true },
+      { code: '2.4B', title: 'Add & subtract 2-digit', description: 'Add up to four 2-digit numbers and subtract 2-digit numbers', readiness: true },
+      { code: '2.4C', title: 'Story problems to 1,000', description: 'Solve one- and two-step addition and subtraction word problems within 1,000', readiness: true },
+      { code: '2.4D', title: 'Match the story', description: 'Match a number sentence within 1,000 to a story problem' },
+      { code: '2.5A', title: 'Count coins', description: 'Find the value of a group of coins up to one dollar' },
+      { code: '2.5B', title: 'Write money', description: 'Use ¢, $, and a decimal point to write the value of coins' },
+      { code: '2.6A', title: 'Equal groups', description: 'Join equal groups to find how many in all', readiness: true },
+      { code: '2.6B', title: 'Share equally', description: 'Split a group into equal groups', readiness: true },
     ],
   },
   {
     id: 2,
     name: 'Algebraic Reasoning',
-    teks: ['4.5'],
+    teks: ['2.7'],
     standards: [
-      { code: '4.5A', title: 'Strip diagrams & equations', description: 'Represent multi-step problems with strip diagrams and equations with a letter for the unknown', readiness: true },
-      { code: '4.5B', title: 'Input-output tables', description: 'Find and use the rule in an input-output table or number pattern', readiness: true },
-      { code: '4.5C', title: 'Perimeter & area formulas', description: 'Use models to find formulas for perimeter (2l + 2w, 4s) and area (l × w)' },
-      { code: '4.5D', title: 'Perimeter & area problems', description: 'Solve perimeter and area problems for rectangles with whole-number sides', readiness: true },
+      { code: '2.7A', title: 'Even or odd', description: 'Decide if a number up to 40 is even or odd by making pairs' },
+      { code: '2.7B', title: '10 or 100 more or less', description: 'Find 10 or 100 more or less than a number up to 1,200' },
+      { code: '2.7C', title: 'Find the missing number', description: 'Solve addition and subtraction stories with the unknown in any spot', readiness: true },
     ],
   },
   {
     id: 3,
     name: 'Geometry & Measurement',
-    teks: ['4.6', '4.7', '4.8'],
+    teks: ['2.8', '2.9'],
     standards: [
-      { code: '4.6A', title: 'Lines, rays & angles', description: 'Identify points, lines, segments, rays, angles, and parallel and perpendicular lines' },
-      { code: '4.6B', title: 'Lines of symmetry', description: 'Identify lines of symmetry in 2-D figures' },
-      { code: '4.6C', title: 'Classify triangles', description: 'Use right angles to identify acute, right, and obtuse triangles' },
-      { code: '4.6D', title: 'Classify shapes', description: 'Classify 2-D figures by parallel or perpendicular sides and angle sizes', readiness: true },
-      { code: '4.7A', title: 'Angles & circles', description: 'An angle measure is the part of a circle cut out by its rays' },
-      { code: '4.7B', title: 'What is a degree?', description: '1 degree is 1/360 of a circle' },
-      { code: '4.7C', title: 'Measure angles', description: 'Measure angles to the nearest degree with a protractor', readiness: true },
-      { code: '4.7D', title: 'Angle sizes', description: 'Identify and draw an angle with a given measure' },
-      { code: '4.7E', title: 'Missing angles', description: 'Find an unknown angle when two angles sit side by side' },
-      { code: '4.8A', title: 'Unit sizes', description: 'Know which customary and metric units are bigger or smaller' },
-      { code: '4.8B', title: 'Convert units', description: 'Convert within the customary or metric system using a table' },
-      { code: '4.8C', title: 'Measurement word problems', description: 'Solve problems with length, time intervals, liquid volume, mass, and money', readiness: true },
+      { code: '2.8A', title: 'Sides & vertices', description: 'Make 2-D shapes from attributes like number of sides and vertices' },
+      { code: '2.8B', title: '3-D solids', description: 'Sort spheres, cones, cylinders, rectangular prisms, cubes, and triangular prisms by attributes' },
+      { code: '2.8C', title: 'Sort polygons', description: 'Classify polygons with 12 or fewer sides by sides and vertices', readiness: true },
+      { code: '2.8D', title: 'Put shapes together', description: 'Compose 2-D shapes and 3-D solids with given attributes' },
+      { code: '2.8E', title: 'Take shapes apart', description: 'Decompose 2-D shapes and name the parts' },
+      { code: '2.9A', title: 'Measure with units', description: 'Find length with same-size units laid end to end' },
+      { code: '2.9B', title: 'Bigger unit, fewer units', description: 'The bigger the unit, the fewer units it takes to measure a length' },
+      { code: '2.9C', title: 'Distance on a number line', description: 'Show whole numbers as distances on a number line' },
+      { code: '2.9D', title: 'Use a ruler', description: 'Measure length to the nearest marked unit with a ruler' },
+      { code: '2.9E', title: 'Length problems', description: 'Solve problems about length, including estimating' },
+      { code: '2.9F', title: 'Area with squares', description: 'Find the area of a rectangle by counting square units', readiness: true },
+      { code: '2.9G', title: 'Tell time', description: 'Read and write time to the minute on analog and digital clocks; a.m. and p.m.' },
     ],
   },
   {
     id: 4,
     name: 'Data Analysis',
-    teks: ['4.9'],
+    teks: ['2.10'],
     standards: [
-      { code: '4.9A', title: 'Make data displays', description: 'Represent data in frequency tables, dot plots, and stem-and-leaf plots', readiness: true },
-      { code: '4.9B', title: 'Read data displays', description: 'Solve one- and two-step problems using frequency tables, dot plots, and stem-and-leaf plots' },
+      { code: '2.10A', title: 'What a graph shows', description: 'A bar length or number of pictures shows how many are in a category' },
+      { code: '2.10B', title: 'Make a graph', description: 'Organize data with up to four categories in pictographs and bar graphs', readiness: true },
+      { code: '2.10C', title: 'Graph story problems', description: 'Solve one-step addition and subtraction problems with pictographs and bar graphs' },
+      { code: '2.10D', title: 'What the graph tells us', description: 'Draw conclusions and make predictions from a graph' },
     ],
   },
   {
     id: 5,
     name: 'Personal Financial Literacy',
-    teks: ['4.10'],
+    teks: ['2.11'],
     standards: [
-      { code: '4.10A', title: 'Fixed vs variable expenses', description: 'Tell fixed expenses from variable expenses' },
-      { code: '4.10B', title: 'Profit', description: 'Calculate profit (income minus costs)' },
-      { code: '4.10C', title: 'Saving options', description: 'Compare advantages and disadvantages of ways to save' },
-      { code: '4.10D', title: 'Spend, save, share', description: 'Split an allowance among spending, saving, and sharing' },
-      { code: '4.10E', title: 'Banks & credit unions', description: 'What financial institutions do: keep money safe, lend, and borrow' },
+      { code: '2.11A', title: 'Saving adds up', description: 'Find how money saved grows into a larger amount over time' },
+      { code: '2.11B', title: 'Save or spend', description: 'Saving is a choice instead of spending' },
+      { code: '2.11C', title: 'Deposit or withdrawal', description: 'Tell a deposit from a withdrawal' },
+      { code: '2.11D', title: 'Borrowing', description: 'Examples of borrowing; responsible vs. irresponsible borrowing' },
+      { code: '2.11E', title: 'Lending', description: 'Examples of lending, and the benefits and costs of a lending choice' },
+      { code: '2.11F', title: 'Makers & buyers', description: 'Producers vs. consumers, and the cost to make a simple item' },
     ],
   },
 ]
@@ -106,13 +103,13 @@ export function getStrand(id: number): TeksStrand | undefined {
   return strands.find((s) => s.id === id)
 }
 
-/** A Grade 4 standard, or a core skill (Grade 3 foundation, src/data/core-skills.ts) when the code is one. */
+/** A Grade 2 standard by code. */
 export function getStandardByCode(code: string): TeksStandard | undefined {
   for (const s of strands) {
     const found = s.standards.find((st) => st.code === code)
     if (found) return found
   }
-  return getCoreSkill(code)
+  return undefined
 }
 
 export function getStrandForCode(code: string): TeksStrand | undefined {
