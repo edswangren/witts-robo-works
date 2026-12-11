@@ -45,11 +45,11 @@ Questions to settle with the parent:
 - Grade 3 brings ×, ÷, fraction notation (`a/b`), perimeter, and elapsed time, so content limits become per grade: the `fraction` answer format comes back for Grade 3 templates only, and the Grade 2 limits in `.claude/rules/templates.md` stay for Grade 2. How should read-aloud say `3/4` (`toSpeech()` needs it)?
 - Reading level moves to early 3rd grade. Does the "Read it to me" button stay on every problem?
 - Do workbench names and strand colors stay the same across grades? Do `siteName`, `gradeLabel`, and `pacing.eyebrowBeforeYear` change?
-- If the robot-parts achievements (`docs/robot-parts.md`) have shipped: do Grade 3 medals unlock new parts for the same robot, or start a second robot?
+- Robot parts (`docs/robot-parts.md`): medal parts unlock by total medal count, so Grade 3 medals would count toward the same milestones. Ask whether Grade 3 adds new parts for the same robot or starts a second robot.
 
 Facts that shape the design:
 
-- Saved progress is keyed by TEKS code (`2.4C` vs `3.4A`); the build log and weak spots by code, and template ids all start with their code. Codes and ids never collide across grades, so the existing `wrw-progress`, `wrw-sessions`, and `wrw-trophies` data carries over with no migration. Don't change their keys or shape. If a shape change is unavoidable, bump `version` and migrate in `load()`.
+- Saved progress is keyed by TEKS code (`2.4C` vs `3.4A`); the build log and weak spots by code, and template ids all start with their code. Codes and ids never collide across grades, so the existing `wrw-progress`, `wrw-sessions`, `wrw-trophies`, and `wrw-robot` data carries over with no migration. Don't change their keys or shape. If a shape change is unavoidable, bump `version` and migrate in `load()`.
 - Strand ids 1–5 repeat in every grade. Anything that looks up a strand by id alone (`TopicList`, `strand-styles`, `brand.stations`, champion trophies in `src/data/trophies.ts`, the harness's catalog test) needs the grade too. Trophy ids like `champion:1` would collide across grades: namespace new ones (`champion:3:1`) and keep the Grade 2 ids as they are.
 - Old links like `#/practice/2.4C` must keep working. Redirect them to `#/g/2/practice/2.4C`, taking the grade from the code prefix.
 - `pacing.ts` only describes Witt's current grade. Replace its data for the new year rather than keeping two calendars.

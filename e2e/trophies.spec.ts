@@ -15,10 +15,6 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 9, 10, 0, 0))
 })
 
-function nav(page: Page) {
-  return page.getByRole('navigation', { name: 'Main' }).filter({ visible: true })
-}
-
 const totalLine = (page: Page) => page.getByText(/^\d+ of \d+ trophies$/)
 
 async function playSet(page: Page, route: string, wrong: number[] = []) {
@@ -35,12 +31,12 @@ test('an empty shelf shows every trophy as not yet, and no new dot', async ({ pa
   await expect(page.getByRole('heading', { name: 'Trophy Shelf', level: 1 })).toBeVisible()
   await expect(totalLine(page)).toHaveText(/^0 of \d+ trophies$/)
   await expect(page.getByText('New!')).toHaveCount(0)
-  await expect(page.getByTestId('trophy-dot')).toHaveCount(0)
+  await expect(page.getByTestId('robot-dot')).toHaveCount(0)
   await expect(page.getByRole('listitem').filter({ hasText: 'First Bolt' })).toContainText('not yet')
   await expectNoHorizontalOverflow(page, 'on empty trophy shelf')
 })
 
-test('a build unlocks trophies, lights the tab, and the shelf marks them seen', async ({ page }) => {
+test('a build unlocks trophies, and the shelf marks them seen', async ({ page }) => {
   // 2.4C is in Number Factory. A clean 10/10 with no hints: First Bolt, Perfect Robot, Solo Builder, bronze.
   await playSet(page, '/practice/2.4C?d=easy')
   const unlocked = page.locator('section').filter({ hasText: 'trophies unlocked!' })
@@ -50,15 +46,9 @@ test('a build unlocks trophies, lights the tab, and the shelf marks them seen', 
   }
   await expectNoHorizontalOverflow(page, 'on finish screen with trophies')
 
-  // Leaving the build lights the Trophies tab.
-  await nav(page).getByRole('link', { name: 'Workshop' }).click()
-  await expect(nav(page).getByTestId('trophy-dot')).toBeVisible()
-  await expect(nav(page).getByRole('link', { name: 'Trophies 4 new' })).toBeVisible()
-  await expect(page.getByRole('link', { name: '🏆 4 trophies' })).toBeVisible()
-
-  await page.getByRole('link', { name: '🏆 4 trophies' }).click()
+  // The finish card links to the shelf.
+  await unlocked.getByRole('link', { name: 'See your Trophy Shelf' }).click()
   await expect(totalLine(page)).toHaveText(/^4 of \d+ trophies$/)
-  await expect(page.getByTestId('trophy-dot')).toHaveCount(0)
   const firstBolt = page.getByRole('listitem').filter({ hasText: 'First Bolt' })
   await expect(firstBolt).toContainText('New!')
   await expect(firstBolt).toContainText('earned')
@@ -72,12 +62,10 @@ test('a build unlocks trophies, lights the tab, and the shelf marks them seen', 
   await expect(page.locator('details').filter({ hasText: 'Pattern Circuits' })).not.toHaveAttribute('open', '')
   await expectNoHorizontalOverflow(page, 'on trophy shelf')
 
-  // Seen now: a reload shows no New! tags and the dot stays off elsewhere.
+  // Seen now: a reload shows no New! tags.
   await page.reload()
   await expect(totalLine(page)).toHaveText(/^4 of \d+ trophies$/)
   await expect(page.getByText('New!')).toHaveCount(0)
-  await nav(page).getByRole('link', { name: 'Workshop' }).click()
-  await expect(page.getByTestId('trophy-dot')).toHaveCount(0)
 
   // Another clean build on the same part adds nothing new, so no unlock block.
   await playSet(page, '/practice/2.4C?d=easy')
@@ -102,11 +90,8 @@ test('history from before the Trophy Shelf counts', async ({ page }) => {
       sessions: [s('2.4A', 'easy', 4, 1), s('2.4A', 'easy', 9, 2), s('2.4A', 'medium', 8, 3)],
     }))
   })
-  await go(page, '/')
   // First Bolt, Fixed It!, Three-Day Tinkerer, bronze + silver on 2.4A.
-  await expect(page.getByRole('link', { name: '🏆 5 trophies' })).toBeVisible()
-  await expect(nav(page).getByTestId('trophy-dot')).toBeVisible()
-  await nav(page).getByRole('link', { name: /Trophies/ }).click()
+  await go(page, '/trophies')
   await expect(totalLine(page)).toHaveText(/^5 of \d+ trophies$/)
   await expect(page.getByRole('listitem').filter({ hasText: 'Fixed It!' })).toContainText('earned')
   await expect(page.getByRole('listitem').filter({ hasText: 'Three-Day Tinkerer' })).toContainText('earned')

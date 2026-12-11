@@ -9,7 +9,8 @@ import { getStrandStyle } from '../config/strand-styles'
 import Mascot from './Mascot'
 import Gear from './Gear'
 import ClassNowCard from './ClassNowCard'
-import { earnedTrophyIds } from '../data/trophies'
+import { ownedParts } from '../data/robot-parts'
+import { getSeenParts } from '../store/robot'
 
 /** Consecutive days (ending today or yesterday) with at least one finished set. */
 function dayStreak(sessions: Session[]): number {
@@ -31,7 +32,7 @@ export default function Landing() {
   const [today] = useState(() => new Date())
   const streak = dayStreak(sessions)
   const last = sessions.at(-1)
-  const trophies = earnedTrophyIds(sessions, hasLevel).size
+  const parts = ownedParts(sessions, hasLevel, getSeenParts()).size
 
   return (
     <div>
@@ -52,13 +53,13 @@ export default function Landing() {
               <ul className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
                 <li className="rounded-full bg-white/10 px-3 py-1">{brand.ui.heroWorkouts(sessions.length)}</li>
                 {streak > 0 && <li className="rounded-full bg-white/10 px-3 py-1">{brand.ui.heroStreak(streak)}</li>}
-                {trophies > 0 && (
+                {parts > 0 && (
                   <li>
                     <Link
-                      to="/trophies"
+                      to="/robot"
                       className="inline-flex items-center min-h-11 -my-2 rounded-full bg-white/10 px-3 underline-offset-4 hover:underline"
                     >
-                      {brand.trophies.heroChip(trophies)}
+                      {brand.robot.heroChip(parts)}
                     </Link>
                   </li>
                 )}

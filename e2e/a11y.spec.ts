@@ -75,6 +75,13 @@ test('practice: typed with figure, feedback, and build complete', async ({ page 
   await go(page, '/trophies')
   await expect(page.getByText('New!').first()).toBeVisible()
   await expectNoSeriousViolations(page, 'trophy shelf with new trophies')
+  await go(page, '/robot')
+  await expect(page.getByText('New!').first()).toBeVisible()
+  await expectNoSeriousViolations(page, 'robot bay with new parts')
+  await page.locator('[data-box-part="body-box"]').click()
+  await page.locator('[data-box-part="head-box"]').click()
+  await expect(page.getByRole('button', { name: 'Flip' })).toBeVisible()
+  await expectNoSeriousViolations(page, 'robot bay with a part picked')
 })
 
 test('print worksheet', async ({ page }) => {
@@ -90,4 +97,6 @@ test('empty states', async ({ page }) => {
   await expectNoSeriousViolations(page, 'empty fix-it')
   await go(page, '/trophies')
   await expectNoSeriousViolations(page, 'empty trophy shelf')
+  await go(page, '/robot')
+  await expectNoSeriousViolations(page, 'empty robot bay')
 })

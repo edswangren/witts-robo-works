@@ -2,8 +2,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { brand } from '../config/brand'
 import { getSessions } from '../store/sessions'
-import { getSeenTrophies } from '../store/trophies'
-import { earnedTrophyIds } from '../data/trophies'
+import { getSeenParts } from '../store/robot'
+import { ownedParts } from '../data/robot-parts'
 import { hasLevel } from '../templates/registry'
 import Mascot from './Mascot'
 
@@ -36,11 +36,14 @@ function SpotIcon() {
   )
 }
 
-function TrophyNavIcon() {
+function RobotNavIcon() {
   return (
     <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor" fillOpacity="0.25" />
-      <path d="M7 6H4.5c0 3 1.2 4.5 3.2 5M17 6h2.5c0 3-1.2 4.5-3.2 5M12 14v4M8 20.5h8" />
+      <rect x="4.5" y="7" width="15" height="12" rx="2.5" fill="currentColor" fillOpacity="0.25" />
+      <path d="M12 7V4M10.5 3h3M2.5 12v3M21.5 12v3" />
+      <circle cx="9" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="15" cy="12" r="1.4" fill="currentColor" />
+      <path d="M9.5 16h5" />
     </svg>
   )
 }
@@ -49,33 +52,33 @@ const navItems = [
   { to: '/', label: brand.ui.navHome, icon: <WrenchIcon />, end: true },
   { to: '/history', label: brand.ui.navHistory, short: brand.ui.navHistoryShort, icon: <ClipboardIcon />, end: false },
   { to: '/weak-spots', label: brand.ui.navWeakSpots, icon: <SpotIcon />, end: false },
-  { to: '/trophies', label: brand.trophies.nav, icon: <TrophyNavIcon />, end: false },
+  { to: '/robot', label: brand.robot.nav, short: brand.robot.navShort, icon: <RobotNavIcon />, end: false },
 ]
 
-/** Earned trophies Witt hasn't opened the Trophy Case to see yet. */
-function unseenTrophies(): number {
-  const seen = getSeenTrophies()
+/** Robot parts Witt hasn't opened the Robot Bay to see yet. */
+function unseenParts(): number {
+  const seen = getSeenParts()
   let n = 0
-  for (const id of earnedTrophyIds(getSessions(), hasLevel)) if (!seen.has(id)) n++
+  for (const id of ownedParts(getSessions(), hasLevel, seen)) if (!seen.has(id)) n++
   return n
 }
 
-/** Gold dot on the Trophies tab when there is something new. */
+/** Gold dot on the robot tab when there is a new part. */
 function NewDot({ n }: { n: number }) {
   if (n === 0) return null
-  return <span className="absolute -top-1 -right-2 w-3 h-3 rounded-full bg-brand-accent ring-2 ring-ink" aria-hidden="true" data-testid="trophy-dot" />
+  return <span className="absolute -top-1 -right-2 w-3 h-3 rounded-full bg-brand-accent ring-2 ring-ink" aria-hidden="true" data-testid="robot-dot" />
 }
 
 /** The same news for screen readers, read after the tab's label. */
 function NewCount({ n }: { n: number }) {
-  return n > 0 ? <span className="sr-only">{brand.trophies.navNew(n)}</span> : null
+  return n > 0 ? <span className="sr-only">{brand.robot.navNew(n)}</span> : null
 }
 
 export default function Layout() {
   const { pathname } = useLocation()
-  // Recomputed on every page change (Layout re-renders with the location), so a set's new trophies light the dot.
-  // The Trophy Case marks them seen once it opens, so hide the dot there.
-  const unseen = pathname === '/trophies' ? 0 : unseenTrophies()
+  // Recomputed on every page change (Layout re-renders with the location), so a build's new parts light the dot.
+  // The Robot Bay marks them seen once it opens, so hide the dot there.
+  const unseen = pathname === '/robot' ? 0 : unseenParts()
 
   // Hash routing keeps scroll position between pages; start each page at the top.
   useEffect(() => {
@@ -107,9 +110,9 @@ export default function Layout() {
                 {/* Labels only: with icons, four tabs and the logo overflow the content-width bar. */}
                 <span className="relative whitespace-nowrap">
                   {n.label}
-                  {n.to === '/trophies' && <NewDot n={unseen} />}
+                  {n.to === '/robot' && <NewDot n={unseen} />}
                 </span>
-                {n.to === '/trophies' && <NewCount n={unseen} />}
+                {n.to === '/robot' && <NewCount n={unseen} />}
               </NavLink>
             ))}
           </nav>
@@ -148,10 +151,10 @@ export default function Layout() {
                     {isActive && <span className="absolute top-0 inset-x-6 h-1 rounded-b-full bg-brand-accent" aria-hidden="true" />}
                     <span className="relative">
                       {n.icon}
-                      {n.to === '/trophies' && <NewDot n={unseen} />}
+                      {n.to === '/robot' && <NewDot n={unseen} />}
                     </span>
                     <span className="leading-tight text-center">{n.short ?? n.label}</span>
-                    {n.to === '/trophies' && <NewCount n={unseen} />}
+                    {n.to === '/robot' && <NewCount n={unseen} />}
                   </>
                 )}
               </NavLink>

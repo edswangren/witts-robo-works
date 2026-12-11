@@ -80,4 +80,11 @@ test('practice: typed answer, build complete, build log, and fix-it', async ({ p
   // Open every shelf (clicking would fight the fixed tab bar at the bottom edge; this test only measures).
   await page.locator('main details').evaluateAll((els) => els.forEach((d) => d.setAttribute('open', '')))
   await expectTappable(page.locator('main a'), 'trophy row')
+  await go(page, '/robot')
+  await expectTappable(page.locator('main [data-box-part]'), 'parts box part')
+  for (const id of ['body-box', 'head-box', 'eye-cap-red', 'mouth-smile', 'arm-spring-1']) {
+    await page.locator(`[data-box-part="${id}"]`).click()
+  }
+  await expectTappable(page.locator('main [data-part]'), 'part on the robot')
+  await expectTappable(page.locator('main button'), 'robot bay button')
 })
