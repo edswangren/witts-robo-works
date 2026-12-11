@@ -41,7 +41,7 @@ function Cup({ earned, band }: { earned: boolean; band?: boolean }) {
       <path d="M18 10c-8 0-11 4-11 9 0 7 6 11 13 12M46 10c8 0 11 4 11 9 0 7-6 11-13 12" fill="none" stroke={earned ? 'var(--ink)' : 'var(--ink-muted)'} strokeWidth="3" strokeLinecap="round" strokeDasharray={earned ? undefined : '4 3'} />
       <path d="M16 7h32v12c0 11-7 19-16 19S16 30 16 19z" {...body} />
       <path d="M28 38h8v8h-8z" {...body} />
-      <path d="M19 46h26v10H19z" {...(earned ? { fill: 'var(--brand-primary)', ...OUTLINE } : LOCKED)} />
+      <path d="M19 46h26v10H19z" {...(earned ? { fill: 'var(--medal-silver)', ...OUTLINE } : LOCKED)} />
       {earned && band && <path d="M16.6 15h30.8v6H16.6z" fill="currentColor" stroke="var(--ink)" strokeWidth="1.5" />}
       {earned && !band && <path d="M32 13l2.4 4.9 5.4.8-3.9 3.8.9 5.3L32 25.3l-4.8 2.5.9-5.3-3.9-3.8 5.4-.8z" fill="var(--surface-card)" stroke="var(--ink)" strokeWidth="1.3" strokeLinejoin="round" />}
     </>

@@ -84,7 +84,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="no-print on-primary bg-brand-primary text-brand-on-primary">
+      <header className="no-print on-primary brushed bg-plate-deep text-on-plate">
         <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 h-16 flex items-center gap-4">
           <Link to="/" aria-label={brand.ui.homeLinkLabel} className="flex items-center gap-2.5 rounded-lg min-h-11 -ml-1 pl-1 pr-2">
             <span className="w-11 h-11 rounded-full bg-surface-card grid place-items-center shrink-0 overflow-hidden">
@@ -100,7 +100,7 @@ export default function Layout() {
                 end={n.end}
                 className={({ isActive }) =>
                   `min-h-11 px-3 rounded-lg inline-flex items-center gap-2 font-bold transition-colors ${
-                    isActive ? 'bg-ink/30 shadow-[inset_0_-3px_0_var(--brand-accent)]' : 'hover:bg-ink/20'
+                    isActive ? 'bg-brand-accent text-brand-on-accent' : 'hover:bg-white/15'
                   }`
                 }
               >
@@ -114,6 +114,8 @@ export default function Layout() {
             ))}
           </nav>
         </div>
+        {/* caution tape along the bottom of the bar */}
+        <div className="hazard h-1.5" aria-hidden="true" />
       </header>
 
       <main className="flex-1 px-4 sm:px-6 pt-5 pb-10 max-w-3xl mx-auto w-full">

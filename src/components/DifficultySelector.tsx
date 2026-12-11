@@ -49,7 +49,7 @@ export default function DifficultySelector({ value, onChange }: Props) {
             onClick={() => onChange(l.key)}
             className={`min-h-11 px-3 rounded-xl inline-flex items-center justify-center gap-1.5 text-sm font-bold whitespace-nowrap transition-colors ${
               active
-                ? 'bg-brand-primary text-brand-on-primary shadow-[0_2px_0_rgb(14_36_64/0.3)]'
+                ? 'bg-brand-primary text-brand-on-primary shadow-[0_2px_0_rgb(35_39_46/0.3)]'
                 : 'text-ink-muted hover:text-ink hover:bg-surface-card/60'
             }`}
           >

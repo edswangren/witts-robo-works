@@ -64,8 +64,8 @@ export default function SpeakButton({ text, ariaLabel, variant = 'label', classN
   const iconLabel = speaking ? brand.speak.stopLabel : ariaLabel ?? brand.speak.label
   const shared = 'no-print inline-flex items-center justify-center min-h-11 min-w-11 rounded-full border-2 font-bold transition-colors'
   const look = speaking
-    ? 'border-brand-primary bg-brand-primary text-brand-on-primary'
-    : 'border-brand-primary/40 text-brand-primary hover:border-brand-primary hover:bg-brand-primary/5'
+    ? 'border-plate bg-plate text-on-plate'
+    : 'border-plate/30 text-plate hover:border-plate hover:bg-plate/5'
 
   return (
     <button

@@ -53,15 +53,15 @@ export default function TrophyCase() {
 
   return (
     <div>
-      <section className="on-primary relative bg-brand-primary text-brand-on-primary rounded-3xl px-5 pt-6 pb-7 sm:px-8 mb-6 overflow-hidden">
-        <div className="absolute inset-x-0 bottom-0 h-3 bg-brand-accent" aria-hidden="true" />
+      <section className="on-primary bolts brushed relative bg-plate text-on-plate rounded-3xl px-5 pt-6 pb-7 sm:px-8 mb-6 overflow-hidden">
+        <div className="hazard absolute inset-x-0 bottom-0 h-3" aria-hidden="true" />
         <div className="halftone absolute inset-y-0 right-0 w-3/4" aria-hidden="true" />
         <div className="relative flex items-center gap-4">
           <div className="flex-1 min-w-0">
             <h1 className="text-4xl sm:text-5xl">{T.title}</h1>
-            <p className="mt-1 text-base text-brand-on-primary/90">{T.intro}</p>
+            <p className="mt-1 text-base text-on-plate/90">{T.intro}</p>
             <p className="mt-3 font-bold text-lg">{T.count(earned.size, all.length)}</p>
-            <div className="mt-1.5 h-3 rounded-full bg-ink/30 overflow-hidden max-w-80" aria-hidden="true">
+            <div className="mt-1.5 h-3 rounded-full bg-white/15 overflow-hidden max-w-80" aria-hidden="true">
               <div className="h-full rounded-full bg-brand-accent" style={{ width: `${pct}%` }} />
             </div>
           </div>
@@ -76,7 +76,7 @@ export default function TrophyCase() {
           return (
             <li
               key={t.id}
-              className={`relative rounded-2xl border-2 bg-surface-card p-3 flex flex-col items-center text-center ${got ? 'border-brand-accent' : 'border-surface-muted'}`}
+              className={`relative rounded-2xl border-2 p-3 flex flex-col items-center text-center ${got ? 'border-brand-accent border-b-[6px] bg-brand-accent/15' : 'border-surface-muted bg-surface-card'}`}
             >
               {fresh.has(t.id) && <span className="absolute top-2 right-2"><NewTag /></span>}
               <TrophyIcon trophy={t} earned={got} className={`w-14 h-14 ${t.kind === 'champion' ? 'sm:w-16 sm:h-16' : ''}`} />
@@ -106,7 +106,7 @@ export default function TrophyCase() {
           const hasFresh = ids.some((id) => fresh.has(id))
           const style = getStrandStyle(shelf.strandId)
           return (
-            <details key={shelf.strandId} open={hasFresh} className="group rounded-2xl border-2 border-surface-muted bg-surface-card">
+            <details key={shelf.strandId} open={hasFresh} className={`group rounded-2xl border-2 border-b-[5px] border-surface-muted ${style.edge} bg-surface-card`}>
               <summary className="flex items-center gap-3 min-h-16 px-3 sm:px-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-2xl">
                 <Gear strandId={shelf.strandId} className="w-11 h-11" />
                 <span className="flex-1 min-w-0">

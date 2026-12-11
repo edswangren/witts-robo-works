@@ -13,7 +13,7 @@ import { getPacingStatus, type PacingStatus } from '../data/pacing'
 /** Only "now" and "next" get a badge; done/later stay quiet to keep the list uncluttered. */
 const pacingBadges: Partial<Record<PacingStatus, { label: string; className: string }>> = {
   now: { label: brand.pacing.badgeNow, className: 'bg-brand-accent text-brand-on-accent' },
-  next: { label: brand.pacing.badgeNext, className: 'bg-brand-primary/10 text-brand-primary' },
+  next: { label: brand.pacing.badgeNext, className: 'bg-plate/10 text-plate' },
 }
 
 export default function TopicList() {
@@ -67,7 +67,7 @@ export default function TopicList() {
                 {(std.readiness || badge) && (
                   <span className="flex flex-wrap gap-1.5 mb-1">
                     {std.readiness && (
-                      <span className="rounded-full px-2 py-0.5 text-xs font-bold bg-ink text-white">
+                      <span className="rounded-full px-2 py-0.5 text-xs font-bold bg-ink text-brand-accent">
                         <span aria-hidden="true">{brand.keySkill.badge}</span>
                         <span className="sr-only">{brand.keySkill.label}</span>
                       </span>
@@ -104,7 +104,7 @@ export default function TopicList() {
               {ready ? (
                 <Link
                   to={`/practice/${std.code}`}
-                  className={`${baseClass} group border-surface-muted bg-surface-card transition-[border-color,transform] duration-150 hover:border-ink/25 active:scale-[0.98]`}
+                  className={`${baseClass} group border-b-[5px] border-surface-muted ${style.edge} bg-surface-card transition-[border-color,transform] duration-150 hover:border-ink/25 active:scale-[0.98]`}
                 >
                   {inner}
                 </Link>

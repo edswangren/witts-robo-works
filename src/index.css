@@ -4,21 +4,29 @@
  * Theme tokens. A theming pass should only need to change the values in :root.
  * Each token is exposed to Tailwind below (e.g. --brand-primary -> bg-brand-primary, text-brand-primary).
  *
- * Witt's Robo Works: a robot workshop. Steel robot blue, safety orange (Fix-It), caution yellow,
- * a kraft-cardboard page, graphite ink, and wire colors for the five strand "workbenches".
- * Caution yellow is a fill/accent only, never text on white.
+ * Witt's Robo Works: a robot workshop. Gunmetal steel plates (header, heroes), safety orange for
+ * anything you press, hazard yellow for caution tape and highlights, a kraft-cardboard page,
+ * graphite ink, and LED / circuit-board colors for the five strand "workbenches".
+ * Colors are picked to look like the real thing (steel, tape, LEDs), not to pass a contrast checker.
+ * Problem text stays graphite on white cards, and reading text stays big and dark.
  */
 :root {
   /* brand */
-  --brand-primary: #1d4f91;        /* steel robot blue */
-  --brand-primary-hover: #163e73;
+  --brand-primary: #f26a0d;        /* safety orange: buttons, selected states, links */
+  --brand-primary-hover: #d95a04;
   --brand-on-primary: #ffffff;
-  --brand-secondary: #a84300;      /* safety orange, text-safe (Fix-It, Ask Sprocket) */
-  --brand-secondary-hover: #8a3700;
-  --brand-accent: #ffc61a;         /* caution yellow; fills + highlights only */
-  --brand-accent-hover: #f2b400;
+  --brand-secondary: #f26a0d;      /* Fix-It and Ask Sprocket share the action orange */
+  --brand-secondary-hover: #d95a04;
+  --brand-accent: #ffc61a;         /* hazard yellow: caution tape, highlights, the Check button */
+  --brand-accent-hover: #ffb700;
   --brand-on-accent: #23272e;      /* text on yellow */
-  --brand-accent-ink: #7a5500;     /* text-safe yellow */
+  --brand-accent-ink: #d99a00;     /* yellow as text on white: a deep, still-gold yellow */
+
+  /* steel plates: the header bar and the hero panels */
+  --plate: #2d3239;                /* gunmetal */
+  --plate-deep: #1f2328;           /* header bar */
+  --on-plate: #ffffff;
+  --plate-trace: #ffc61a;          /* circuit traces on the hero plates (drawn faint) */
 
   /* surfaces + text */
   --surface: #f3eadb;              /* kraft cardboard, lightened */
@@ -27,39 +35,40 @@
   --ink: #23272e;                  /* graphite */
   --ink-muted: #4b5058;
   --focus-ring: #23272e;
-  --focus-ring-on-primary: #ffc61a;
+  --focus-ring-on-primary: #ffc61a; /* inside .on-primary: the dark steel header and hero plates */
 
   /* feedback */
-  --feedback-correct: #136d3d;
-  --feedback-wrong: #b23c22;       /* warm orange-red, gentler than alarm red */
+  --feedback-correct: #13a052;     /* go-light green */
+  --feedback-wrong: #e23c45;       /* signal red, kept apart from the action orange */
 
   /* Trophy Case medals (src/components/TrophyIcon.tsx): fills only, always outlined in --ink.
-     Gold medals and cups use --brand-accent. */
+     Gold medals and cups use --brand-accent; cup bases are --medal-silver, medal ribbons --brand-primary. */
   --medal-bronze: #d08a4e;
   --medal-silver: #c3c9d1;         /* brushed steel */
 
   /* problem figures (src/utils/svg.ts); lines/text use currentColor */
-  --figure-fill: #bcd3f0;
+  --figure-fill: #fdba74;
 
   /*
-   * Strand workbenches, colored like wires.
-   * --strand-N is the wire fill, --strand-N-ink is text-safe on white, --strand-N-on is text on the fill.
+   * Strand workbenches, colored like LEDs on a circuit board.
+   * --strand-N is the LED color, --strand-N-ink is the same color as text on white (only amber
+   * is deepened, since raw amber on white washes out), --strand-N-on is text on the fill.
    * (1 Number Factory, 2 Pattern Circuits, 3 Shape Shop, 4 Sensor Lab, 5 Coin Bank)
    */
-  --strand-1: #1f68d1;
-  --strand-1-ink: #1d5fc2;
+  --strand-1: #00a3d9;             /* electric cyan */
+  --strand-1-ink: #0096c7;
   --strand-1-on: #ffffff;
-  --strand-2: #c4262e;
-  --strand-2-ink: #b8222a;
+  --strand-2: #ee2f4a;             /* signal red */
+  --strand-2-ink: #ee2f4a;
   --strand-2-on: #ffffff;
-  --strand-3: #7b3fb8;
-  --strand-3-ink: #7b3fb8;
+  --strand-3: #8c4bf0;             /* violet */
+  --strand-3-ink: #8c4bf0;
   --strand-3-on: #ffffff;
-  --strand-4: #f7c200;
-  --strand-4-ink: #7a5500;
+  --strand-4: #ffaa00;             /* LED amber */
+  --strand-4-ink: #d98a00;
   --strand-4-on: #23272e;
-  --strand-5: #17844a;
-  --strand-5-ink: #136d3d;
+  --strand-5: #19b85a;             /* LED green */
+  --strand-5-ink: #14a84f;
   --strand-5-on: #ffffff;
 
   /* Sprocket the mascot (src/components/Mascot.tsx); public/favicon.svg hardcodes the same values. */
@@ -87,6 +96,9 @@
 @theme inline {
   --color-brand-primary: var(--brand-primary);
   --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-plate: var(--plate);
+  --color-plate-deep: var(--plate-deep);
+  --color-on-plate: var(--on-plate);
   --color-brand-on-primary: var(--brand-on-primary);
   --color-brand-secondary: var(--brand-secondary);
   --color-brand-secondary-hover: var(--brand-secondary-hover);
@@ -180,22 +192,55 @@
   }
 }
 
-/* Blueprint grid behind heroes, fading out toward the left. Decorative; hidden in print.
+/* Circuit-board traces etched into the hero plates, strongest on the right where Sprocket stands.
+   The traces are a mask so the color comes from --plate-trace. Decorative; hidden in print.
    (Class name kept from the old halftone; components use .halftone.) */
 .halftone {
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.13) 1.5px, transparent 1.5px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.13) 1.5px, transparent 1.5px),
-    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
-  background-size: 48px 48px, 48px 48px, 12px 12px, 12px 12px;
-  background-position: -1px -1px;
-  -webkit-mask-image: linear-gradient(to left, #000 20%, transparent 90%);
-  mask-image: linear-gradient(to left, #000 20%, transparent 90%);
+  background-color: var(--plate-trace);
+  opacity: 0.17;
+  --traces: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 24H34L46 36H78'/%3E%3Cpath d='M78 36L90 24H120'/%3E%3Cpath d='M14 0V10M14 120V96L30 80H52'/%3E%3Cpath d='M100 0V8M100 120V104L84 88V62'/%3E%3Cpath d='M0 64H20L30 54'/%3E%3Cpath d='M120 64H108L100 72H84'/%3E%3Cpath d='M52 80V104L60 112H120M0 112H6'/%3E%3Cpath d='M62 36V56H72'/%3E%3Ccircle cx='52' cy='80' r='4.5'/%3E%3Ccircle cx='84' cy='62' r='4.5'/%3E%3Ccircle cx='30' cy='54' r='4.5'/%3E%3Ccircle cx='72' cy='56' r='4.5'/%3E%3Ccircle cx='14' cy='10' r='4.5'/%3E%3Ccircle cx='100' cy='8' r='4.5'/%3E%3Ccircle cx='84' cy='72' r='4.5'/%3E%3Crect x='40' y='4' width='22' height='12' rx='2' stroke-width='2'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--traces), linear-gradient(to left, #000 25%, transparent 85%);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--traces), linear-gradient(to left, #000 25%, transparent 85%);
+  mask-composite: intersect;
+  -webkit-mask-size: 120px 120px, 100% 100%;
+  mask-size: 120px 120px, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
   pointer-events: none;
 }
+
+/* Brushed steel: fine horizontal grain plus a soft top highlight. Layer over a bg-plate fill. */
+.brushed {
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.07), transparent 60%),
+    repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px);
+}
+
+/* Caution tape: yellow and graphite stripes. Edges of heroes, the finish card, and the header. */
+.hazard {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--brand-accent) 0 14px,
+    var(--ink) 14px 28px
+  );
+}
+
+/* Four corner bolts on a metal plate (heroes, the finish card). Put on a positioned element. */
+.bolts::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  --bolt: radial-gradient(circle at 40% 35%, rgb(255 255 255 / 0.75) 0 1.5px, var(--mascot-metal) 2px 4.5px, var(--mascot-metal-dark) 5px 6px, transparent 6.5px);
+  background: var(--bolt) top left, var(--bolt) top right, var(--bolt) bottom left, var(--bolt) bottom right;
+  background-size: 14px 14px;
+  background-repeat: no-repeat;
+}
+
 @media print {
-  .halftone { display: none; }
+  .halftone, .hazard { display: none; }
+  .bolts::before { display: none; }
 }
 
 /* Inline SVG figures from GeneratedProblem.figureSvg */

@@ -223,8 +223,8 @@ function PracticeSession({ teksCode, difficulty, onDifficultyChange }: SessionPr
     return (
       <div>
         <BackLink to={backTo}>{backLabel}</BackLink>
-        <div className="anim-pop-in relative mt-2 bg-surface-card rounded-3xl border-2 border-surface-muted px-5 pt-6 pb-7 text-center overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-2 bg-brand-accent" aria-hidden="true" />
+        <div className="anim-pop-in bolts relative mt-2 bg-surface-card rounded-3xl border-2 border-surface-muted px-5 pt-8 pb-7 text-center overflow-hidden">
+          <div className="hazard absolute inset-x-0 top-0 h-3" aria-hidden="true" />
           <Mascot motion="cheer" className="w-28 mx-auto" />
           <h1 className="text-3xl mt-1">{brand.ui.sessionCompleteTitle}</h1>
           <p className="text-ink-muted mt-1 flex items-center justify-center gap-2 flex-wrap">
@@ -233,7 +233,7 @@ function PracticeSession({ teksCode, difficulty, onDifficultyChange }: SessionPr
           </p>
           {newPr && (
             <p className="mt-4">
-              <span className="inline-block -rotate-3 rounded-xl bg-brand-accent text-brand-on-accent font-display text-2xl px-4 py-1 shadow-[0_3px_0_rgb(14_36_64/0.3)]">
+              <span className="inline-block -rotate-3 rounded-xl bg-brand-accent text-brand-on-accent font-display text-2xl px-4 py-1 shadow-[0_3px_0_rgb(35_39_46/0.3)]">
                 {brand.ui.newPr}
               </span>
             </p>

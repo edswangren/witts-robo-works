@@ -22,7 +22,7 @@ function gearPath(teeth = 8, outer = 30, inner = 23.5): string {
 
 const GEAR = gearPath()
 
-/** A workbench gear in the strand's wire color. Decorative. */
+/** A workbench gear in the strand's LED color. Decorative. */
 export default function Gear({ strandId, className = '' }: Props) {
   const style = getStrandStyle(strandId)
   return (

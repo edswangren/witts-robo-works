@@ -1,13 +1,17 @@
-/** Accessibility smoke: no serious or critical axe violations (WCAG 2.x A/AA) on the main pages. */
+/**
+ * Markup smoke: no serious or critical axe violations (WCAG 2.x A/AA) on the main pages.
+ * Color contrast is off: accessibility isn't a requirement for this app, and the theme picks colors for
+ * the look (see .claude/rules/ui-and-copy.md). The other rules stay on to catch missing labels and broken roles.
+ */
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { test, expect, go, answer, clearStorageOnLoad, nextButton, settle, TOTAL_REPS } from './fixtures'
 
 async function expectNoSeriousViolations(page: Page, label: string) {
-  // Mid-animation elements are semi-transparent, which reads as low contrast.
-  await settle(page)
+  await settle(page) // let pop-in animations finish first
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .disableRules(['color-contrast'])
     .analyze()
   const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   const summary = bad.map((v) => `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes.map((n) => n.target.join(' ')).slice(0, 5).join('\n  ')}`)

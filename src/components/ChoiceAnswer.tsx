@@ -15,7 +15,7 @@ type State = 'idle' | 'selected' | 'correct' | 'wrong' | 'faded'
 const BUTTON: Record<State, string> = {
   idle: 'btn-chunky bg-surface-card border-surface-muted text-ink hover:border-brand-primary/60',
   // pressed in: the chunky bottom edge squashes, like a plate locked onto the bar
-  selected: 'bg-brand-primary border-brand-primary text-brand-on-primary translate-y-[3px] shadow-[0_1px_0_0_rgb(14_36_64/0.3)]',
+  selected: 'bg-brand-primary border-brand-primary text-brand-on-primary translate-y-[3px] shadow-[0_1px_0_0_rgb(35_39_46/0.3)]',
   correct: 'bg-correct/15 border-correct text-ink',
   wrong: 'bg-wrong/10 border-wrong text-ink',
   faded: 'bg-surface-card border-surface-muted text-ink opacity-55',

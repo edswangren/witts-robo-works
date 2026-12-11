@@ -35,10 +35,10 @@ export default function Landing() {
 
   return (
     <div>
-      <section className="on-primary relative bg-brand-primary text-brand-on-primary rounded-3xl px-5 pt-6 pb-5 sm:px-8 sm:pt-8 mb-5 overflow-hidden">
-        {/* gold floor stripe the mascot stands on */}
-        <div className="absolute inset-x-0 bottom-0 h-3 bg-brand-accent" aria-hidden="true" />
-        {/* comic-book halftone dots behind the hero */}
+      <section className="on-primary bolts brushed relative bg-plate text-on-plate rounded-3xl px-5 pt-6 pb-5 sm:px-8 sm:pt-8 mb-5 overflow-hidden">
+        {/* caution-tape floor the mascot stands on */}
+        <div className="hazard absolute inset-x-0 bottom-0 h-3" aria-hidden="true" />
+        {/* circuit traces etched into the plate */}
         <div className="halftone absolute inset-y-0 right-0 w-3/4" aria-hidden="true" />
         <div className="relative grid grid-cols-[1fr_auto] gap-x-3 sm:items-end">
           <h1 className="col-start-1 row-start-1 self-center text-[2rem] leading-[1.05] sm:text-5xl text-balance">{greeting}</h1>
@@ -47,16 +47,16 @@ export default function Landing() {
             className="col-start-2 row-start-1 w-28 -mr-2 self-end sm:row-span-2 sm:w-48 sm:-mb-2"
           />
           <div className="col-span-2 sm:col-span-1 sm:row-start-2 pb-4">
-            <p className="mt-3 text-base sm:text-lg text-brand-on-primary/90 max-w-[34ch]">{brand.tagline}</p>
+            <p className="mt-3 text-base sm:text-lg text-on-plate/90 max-w-[34ch]">{brand.tagline}</p>
             {sessions.length > 0 && (
               <ul className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
-                <li className="rounded-full bg-ink/30 px-3 py-1">{brand.ui.heroWorkouts(sessions.length)}</li>
-                {streak > 0 && <li className="rounded-full bg-ink/30 px-3 py-1">{brand.ui.heroStreak(streak)}</li>}
+                <li className="rounded-full bg-white/10 px-3 py-1">{brand.ui.heroWorkouts(sessions.length)}</li>
+                {streak > 0 && <li className="rounded-full bg-white/10 px-3 py-1">{brand.ui.heroStreak(streak)}</li>}
                 {trophies > 0 && (
                   <li>
                     <Link
                       to="/trophies"
-                      className="inline-flex items-center min-h-11 -my-2 rounded-full bg-ink/30 px-3 underline-offset-4 hover:underline"
+                      className="inline-flex items-center min-h-11 -my-2 rounded-full bg-white/10 px-3 underline-offset-4 hover:underline"
                     >
                       {brand.trophies.heroChip(trophies)}
                     </Link>
@@ -92,7 +92,7 @@ export default function Landing() {
             <li key={s.id} className={s.id === 5 ? 'sm:col-span-2' : undefined}>
               <Link
                 to={`/strand/${s.id}`}
-                className="group flex items-center gap-4 h-full rounded-2xl border-2 border-surface-muted bg-surface-card p-4 transition-[border-color,transform] duration-150 hover:border-ink/25 active:scale-[0.98]"
+                className={`group flex items-center gap-4 h-full rounded-2xl border-2 border-b-[6px] border-surface-muted ${style.edge} bg-surface-card p-4 transition-[border-color,transform] duration-150 hover:border-ink/25 active:scale-[0.98]`}
               >
                 <Gear strandId={s.id} className="w-14 h-14 sm:w-16 sm:h-16" />
                 <div className="flex-1 min-w-0">
