@@ -355,7 +355,11 @@ export const brand = {
     unlockedTitle: (n: number) => (n === 1 ? 'New robot part!' : `${n} new robot parts!`),
     goBuild: 'Add it to your robot',
     goBuildMany: 'Add them to your robot',
-    nextPart: (more: number, name: string) => (more === 1 ? `1 more medal and you get the ${name}!` : `${more} more medals and you get the ${name}!`),
+    nextParts: (more: number, ...names: string[]) => {
+      const the = names.map((n) => `the ${n}`)
+      const list = the.length < 3 ? the.join(' and ') : `${the.slice(0, -1).join(', ')}, and ${the[the.length - 1]}`
+      return `${more === 1 ? '1 more medal' : `${more} more medals`} and you get ${list}!`
+    },
     /** Part names, by part id. Second copies share a name. */
     parts: {
       'head-box': 'Box Head',

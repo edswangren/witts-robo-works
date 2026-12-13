@@ -8,7 +8,7 @@ import {
   artOf,
   homePlacement,
   newParts,
-  nextMedalPart,
+  nextMedalParts,
   ownedParts,
   partsFromTrophies,
   type PlacedPart,
@@ -73,10 +73,15 @@ describe('parts catalog', () => {
     for (const s of strands) expect(byTrophy.has(championId(s.id)), `champion ${s.id}`).toBe(true)
   })
 
-  it('lists medal milestones in order, one part each', () => {
+  it('keeps medal steps close together, up to three parts each, done by 40 medals', () => {
     const counts = PARTS.flatMap((p) => ('medals' in p.unlock ? [p.unlock.medals] : []))
     expect(counts[0]).toBe(1)
-    for (let i = 1; i < counts.length; i++) expect(counts[i]).toBeGreaterThan(counts[i - 1])
+    expect(counts[counts.length - 1]).toBe(40)
+    for (let i = 1; i < counts.length; i++) {
+      expect(counts[i]).toBeGreaterThanOrEqual(counts[i - 1])
+      expect(counts[i] - counts[i - 1]).toBeLessThanOrEqual(4)
+    }
+    for (const n of counts) expect(counts.filter((c) => c === n).length, `${n} medals`).toBeLessThanOrEqual(3)
   })
 
   it('keeps every part and its home spot inside the build area', () => {
@@ -104,7 +109,7 @@ describe('parts catalog', () => {
   it('has a clue for every locked part', () => {
     for (const p of PARTS) expect(partClue(p, 3), p.id).toBeTruthy()
     expect(partClue(PARTS.find((p) => p.id === 'arm-claw-1')!, 0)).toBe('Win your first medal.')
-    expect(partClue(PARTS.find((p) => p.id === 'arm-saw-1')!, 4)).toBe('Win 9 medals. You have 4.')
+    expect(partClue(PARTS.find((p) => p.id === 'arm-saw-1')!, 4)).toBe('Win 8 medals. You have 4.')
     expect(partClue(PARTS.find((p) => p.id === 'leg-treads')!, 0)).toContain('Shape Shop')
   })
 })
@@ -122,8 +127,10 @@ describe('owned parts', () => {
     expect(partsFromTrophies(earned(0))).not.toContain('arm-claw-1')
     expect(partsFromTrophies(earned(1))).toContain('arm-claw-1')
     expect(partsFromTrophies(earned(2))).toContain('top-antenna')
-    expect(partsFromTrophies(earned(8))).toContain('body-can')
-    expect(partsFromTrophies(earned(8))).not.toContain('arm-saw-1')
+    expect(partsFromTrophies(earned(7))).toContain('body-can')
+    expect(partsFromTrophies(earned(7))).not.toContain('arm-saw-1')
+    // Some counts bring a few parts at once.
+    expect(partsFromTrophies(earned(8))).toEqual(expect.arrayContaining(['arm-saw-1', 'head-dome']))
     // Silver and gold count too.
     expect(partsFromTrophies(new Set([medalId('2.2A', 'silver'), medalId('2.2A', 'gold')]))).toContain('top-antenna')
   })
@@ -154,11 +161,21 @@ describe('owned parts', () => {
     expect(newParts([...first, set('2.4A', 'easy', 8, 1)], hasLevel, new Set(['top-antenna']))).toEqual([])
   })
 
-  it('says how many more medals the next medal part takes', () => {
-    expect(nextMedalPart([], hasLevel)).toEqual({ part: PARTS.find((p) => p.id === 'arm-claw-1'), more: 1 })
-    const next = nextMedalPart([set('2.4C', 'easy', 10), set('2.4A', 'easy', 9)], hasLevel)
-    expect(next?.part.id).toBe('arm-laser-1')
-    expect(next?.more).toBe(1)
+  it('says which parts the next medal step brings, and how many more medals it takes', () => {
+    const next = (n: number) => {
+      const r = nextMedalParts(codes.slice(0, n).map((c, i) => set(c, 'easy', 9, i)), hasLevel)
+      return r && { ids: r.parts.map((p) => p.id), more: r.more }
+    }
+    expect(next(0)).toEqual({ ids: ['arm-claw-1'], more: 1 })
+    expect(next(2)).toEqual({ ids: ['arm-laser-1'], more: 1 })
+    expect(next(6)).toEqual({ ids: ['arm-saw-1', 'head-dome'], more: 2 })
+    expect(next(40)).toBeUndefined()
+  })
+
+  it('reads the next-parts line naturally for one, two, or three parts', () => {
+    expect(brand.robot.nextParts(1, 'Claw Arm')).toBe('1 more medal and you get the Claw Arm!')
+    expect(brand.robot.nextParts(2, 'Buzz Saw', 'Fishbowl Head')).toBe('2 more medals and you get the Buzz Saw and the Fishbowl Head!')
+    expect(brand.robot.nextParts(2, 'A', 'B', 'C')).toBe('2 more medals and you get the A, the B, and the C!')
   })
 })
 

@@ -350,7 +350,7 @@
 .part-spin { transform-box: fill-box; transform-origin: center; animation: part-spin 1.6s linear infinite; }
 .part-prop { transform-box: fill-box; transform-origin: center; animation: part-prop 0.5s linear infinite; }
 .part-flicker { transform-box: fill-box; transform-origin: 50% 0%; animation: part-flicker 0.35s ease-in-out infinite; }
-/* Parts still to find: a dark silhouette, standing still. */
+/* Parts still to find: a dark silhouette, standing still. Goes on the <svg>: Safari ignores CSS filters on a <g>. */
 .part-locked { filter: brightness(0); opacity: 0.22; }
 .part-locked * { animation: none !important; }
 .part-drop { transform-box: fill-box; transform-origin: center; animation: part-drop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }

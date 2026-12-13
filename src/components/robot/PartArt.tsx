@@ -773,10 +773,8 @@ export function PartIcon({ art, w, h, className = '', dim = false }: { art: ArtI
   const pad = 6
   const side = Math.max(w, h) + pad * 2
   return (
-    <svg viewBox={`${-side / 2} ${-side / 2} ${side} ${side}`} className={className} aria-hidden="true" focusable="false">
-      <g className={dim ? 'part-locked' : undefined}>
-        <PartArt art={art} />
-      </g>
+    <svg viewBox={`${-side / 2} ${-side / 2} ${side} ${side}`} className={dim ? `${className} part-locked` : className} aria-hidden="true" focusable="false">
+      <PartArt art={art} />
     </svg>
   )
 }

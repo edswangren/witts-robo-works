@@ -1,17 +1,17 @@
 import { Link } from 'react-router-dom'
 import type { Trophy } from '../data/trophies'
-import { artOf, type Part } from '../data/robot-parts'
+import { artOf, type NextParts, type Part } from '../data/robot-parts'
 import { brand } from '../config/brand'
 import TrophyIcon from './TrophyIcon'
 import { trophyName } from './trophy-text'
 import { PartIcon } from './robot/PartArt'
 import { partName } from './robot/robot-text'
 
-/** What a finished build won: trophies, the robot parts they unlocked, and the next part medals will bring. */
+/** What a finished build won: trophies, the robot parts they unlocked, and the next parts medals will bring. */
 export interface Unlocks {
   trophies: Trophy[]
   parts: Part[]
-  next?: { part: Part; more: number }
+  next?: NextParts
 }
 
 /** Finish screen: new robot parts first (the fun part), then the trophies that earned them. */
@@ -54,10 +54,14 @@ export default function TrophyUnlocked({ trophies, parts, next }: Unlocks) {
         ))}
       </ul>
       {wonMedal && next && (
-        <p className="mt-3 flex items-center gap-2 font-bold">
-          <PartIcon art={next.part.art} w={artOf(next.part).w} h={artOf(next.part).h} className="w-10 h-10 shrink-0" dim />
-          {R.nextPart(next.more, partName(next.part.id))}
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex gap-1.5 shrink-0">
+            {next.parts.map((p) => (
+              <PartIcon key={p.id} art={p.art} w={artOf(p).w} h={artOf(p).h} className="w-10 h-10" dim />
+            ))}
+          </div>
+          <p className="flex-1 min-w-48 font-bold">{R.nextParts(next.more, ...next.parts.map((p) => partName(p.id)))}</p>
+        </div>
       )}
       <p className="mt-2 text-center">
         <Link to="/trophies" className="inline-flex items-center min-h-11 px-2 text-brand-primary font-bold underline underline-offset-4">

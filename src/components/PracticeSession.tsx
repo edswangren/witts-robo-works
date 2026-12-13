@@ -10,7 +10,7 @@ import { checkAnswer } from '../templates/validator'
 import { recordSession, getProgress } from '../store/progress'
 import { saveSession, getSessions, type Mistake } from '../store/sessions'
 import { newTrophies } from '../data/trophies'
-import { newParts, nextMedalPart } from '../data/robot-parts'
+import { newParts, nextMedalParts } from '../data/robot-parts'
 import { getSeenParts } from '../store/robot'
 import TrophyUnlocked, { type Unlocks } from './TrophyUnlocked'
 import { getStandardByCode, getStrandForCode } from '../data/teks-catalog'
@@ -128,7 +128,7 @@ function PracticeSession({ teksCode, difficulty, onDifficultyChange }: SessionPr
     return {
       trophies: newTrophies(sessions, hasLevel),
       parts: newParts(sessions, hasLevel, getSeenParts()),
-      next: nextMedalPart(sessions, hasLevel),
+      next: nextMedalParts(sessions, hasLevel),
     }
   }, [teksCode, difficulty, score])
 

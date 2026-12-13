@@ -241,3 +241,22 @@ test('a low score still gets the starter kit, and shows no medal hint', async ({
   await expect(page.getByRole('heading', { name: "Witt's Robot" })).toBeVisible()
   await expect(page.locator('[data-box-part]')).toHaveCount(8)
 })
+
+test('the finish screen unlocks parts together and shows the next ones coming', async ({ page }) => {
+  // Seven medals in the log; the eighth brings two parts, and the next step is three.
+  await page.addInitScript(() => {
+    if (localStorage.getItem('wrw-sessions')) return
+    const sessions = ['2.2A', '2.2B', '2.2C', '2.2D', '2.2E', '2.2F', '2.4A'].map((teksCode, i) => ({
+      id: teksCode, date: new Date(2026, 11, 8, 12, i).toISOString(), teksCode, difficulty: 'easy', totalProblems: 10, correct: 10, mistakes: [],
+      hintsUsed: Array(10).fill(false),
+    }))
+    localStorage.setItem('wrw-sessions', JSON.stringify({ version: 1, sessions }))
+  })
+  await playSet(page, '/practice/2.4C?d=easy')
+  const card = page.locator('section').filter({ hasText: '2 new robot parts!' })
+  await expect(card.getByRole('heading', { name: '2 new robot parts!' })).toBeVisible()
+  for (const name of ['Buzz Saw', 'Fishbowl Head']) await expect(card.getByText(name, { exact: true })).toBeVisible()
+  await expect(card.getByText('2 more medals and you get the Pogo Leg, the Freeze Ray, and the Shoulder Rockets!')).toBeVisible()
+  await expectNoHorizontalOverflow(page, 'on finish screen with three parts coming')
+  await settle(page)
+})

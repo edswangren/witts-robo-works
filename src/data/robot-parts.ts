@@ -135,9 +135,9 @@ const trophy = (id: string): Unlock => ({ trophy: id })
 const medals = (n: number): Unlock => ({ medals: n })
 
 /**
- * Medal counts that unlock a part. Fast at first (one a medal), then spaced out to the last of the 129
- * medal slots. A count above the medals that exist can never unlock; the unit test checks against the
- * real registry.
+ * Medal counts that unlock parts. Something at every medal at first, then two or three parts together
+ * every 2 to 4 medals, done at 40: about one Tinker medal per topic, so no part needs Turbo or all 129
+ * medal slots. Keep the counts in order; parts that share a count unlock together.
  */
 export const PARTS: readonly Part[] = [
   // Starter kit: First Bolt (the first build, any score).
@@ -155,39 +155,39 @@ export const PARTS: readonly Part[] = [
   { id: 'top-antenna', art: 'top-antenna', unlock: medals(2) },
   { id: 'arm-laser-1', art: 'arm-laser', unlock: medals(3) },
   { id: 'wheel-1', art: 'wheel', unlock: medals(4) },
-  { id: 'eye-goggle-1', art: 'eye-goggle', unlock: medals(5) },
-  { id: 'arm-boing-1', art: 'arm-boing', unlock: medals(6) },
-  { id: 'mouth-teeth', art: 'mouth-teeth', unlock: medals(7) },
-  { id: 'body-can', art: 'body-can', unlock: medals(8) },
-  { id: 'arm-saw-1', art: 'arm-saw', unlock: medals(9) },
-  { id: 'head-dome', art: 'head-dome', unlock: medals(10) },
-  { id: 'leg-spring-1', art: 'leg-spring', unlock: medals(12) },
-  { id: 'arm-freeze', art: 'arm-freeze', unlock: medals(14) },
-  { id: 'shoulder-rockets', art: 'shoulder-rockets', unlock: medals(16) },
-  { id: 'eye-goggle-2', art: 'eye-goggle', unlock: medals(18) },
-  { id: 'arm-tickle', art: 'arm-tickle', unlock: medals(20) },
-  { id: 'wheel-2', art: 'wheel', unlock: medals(22) },
-  { id: 'arm-banana', art: 'arm-banana', unlock: medals(24) },
-  { id: 'head-tv', art: 'head-tv', unlock: medals(26) },
-  { id: 'arm-octo', art: 'arm-octo', unlock: medals(28) },
-  { id: 'mustache', art: 'mustache', unlock: medals(30) },
-  { id: 'arm-zap', art: 'arm-zap', unlock: medals(33) },
-  { id: 'back-wings', art: 'back-wings', unlock: medals(36) },
-  { id: 'arm-chomp', art: 'arm-chomp', unlock: medals(40) },
-  { id: 'leg-spring-2', art: 'leg-spring', unlock: medals(44) },
-  { id: 'arm-sword', art: 'arm-sword', unlock: medals(48) },
-  { id: 'top-unicorn', art: 'top-unicorn', unlock: medals(52) },
-  { id: 'arm-bubble', art: 'arm-bubble', unlock: medals(56) },
-  { id: 'head-dino', art: 'head-dino', unlock: medals(60) },
-  { id: 'arm-lava', art: 'arm-lava', unlock: medals(65) },
-  { id: 'back-volcano', art: 'back-volcano', unlock: medals(70) },
-  { id: 'arm-pizza', art: 'arm-pizza', unlock: medals(75) },
-  { id: 'body-gumball', art: 'body-gumball', unlock: medals(80) },
-  { id: 'arm-claw-2', art: 'arm-claw', unlock: medals(90) },
-  { id: 'head-disco', art: 'head-disco', unlock: medals(100) },
-  { id: 'arm-hammer', art: 'arm-hammer', unlock: medals(110) },
-  { id: 'arm-laser-2', art: 'arm-laser', unlock: medals(120) },
-  { id: 'head-gold', art: 'head-gold', unlock: medals(129) },
+  { id: 'eye-goggle-1', art: 'eye-goggle', unlock: medals(4) },
+  { id: 'arm-boing-1', art: 'arm-boing', unlock: medals(5) },
+  { id: 'mouth-teeth', art: 'mouth-teeth', unlock: medals(6) },
+  { id: 'body-can', art: 'body-can', unlock: medals(6) },
+  { id: 'arm-saw-1', art: 'arm-saw', unlock: medals(8) },
+  { id: 'head-dome', art: 'head-dome', unlock: medals(8) },
+  { id: 'leg-spring-1', art: 'leg-spring', unlock: medals(10) },
+  { id: 'arm-freeze', art: 'arm-freeze', unlock: medals(10) },
+  { id: 'shoulder-rockets', art: 'shoulder-rockets', unlock: medals(10) },
+  { id: 'eye-goggle-2', art: 'eye-goggle', unlock: medals(12) },
+  { id: 'arm-tickle', art: 'arm-tickle', unlock: medals(12) },
+  { id: 'wheel-2', art: 'wheel', unlock: medals(14) },
+  { id: 'arm-banana', art: 'arm-banana', unlock: medals(14) },
+  { id: 'head-tv', art: 'head-tv', unlock: medals(16) },
+  { id: 'arm-octo', art: 'arm-octo', unlock: medals(16) },
+  { id: 'mustache', art: 'mustache', unlock: medals(18) },
+  { id: 'arm-zap', art: 'arm-zap', unlock: medals(18) },
+  { id: 'back-wings', art: 'back-wings', unlock: medals(20) },
+  { id: 'arm-chomp', art: 'arm-chomp', unlock: medals(20) },
+  { id: 'leg-spring-2', art: 'leg-spring', unlock: medals(20) },
+  { id: 'arm-sword', art: 'arm-sword', unlock: medals(23) },
+  { id: 'top-unicorn', art: 'top-unicorn', unlock: medals(23) },
+  { id: 'arm-bubble', art: 'arm-bubble', unlock: medals(26) },
+  { id: 'head-dino', art: 'head-dino', unlock: medals(26) },
+  { id: 'arm-lava', art: 'arm-lava', unlock: medals(29) },
+  { id: 'back-volcano', art: 'back-volcano', unlock: medals(29) },
+  { id: 'arm-pizza', art: 'arm-pizza', unlock: medals(32) },
+  { id: 'body-gumball', art: 'body-gumball', unlock: medals(32) },
+  { id: 'arm-claw-2', art: 'arm-claw', unlock: medals(36) },
+  { id: 'head-disco', art: 'head-disco', unlock: medals(36) },
+  { id: 'arm-laser-2', art: 'arm-laser', unlock: medals(36) },
+  { id: 'arm-hammer', art: 'arm-hammer', unlock: medals(40) },
+  { id: 'head-gold', art: 'head-gold', unlock: medals(40) },
 
   // Effort trophies: showing up.
   { id: 'chest-gear', art: 'chest-gear', unlock: trophy('effort:sets-10') },
@@ -254,13 +254,19 @@ export function newParts(sessions: Session[], hasLevel: HasLevel, seen: Set<stri
   return PARTS.filter((p) => after.has(p.id) && !before.has(p.id))
 }
 
-/** The next part medals will unlock, and how many more medals it takes. Undefined once all are won. */
-export function nextMedalPart(sessions: Session[], hasLevel: HasLevel): { part: Part; more: number } | undefined {
+/** The next parts medals will unlock (one or more together), and how many more medals it takes. */
+export interface NextParts {
+  parts: Part[]
+  more: number
+}
+
+/** What the next medal step brings. Undefined once every medal part is won. */
+export function nextMedalParts(sessions: Session[], hasLevel: HasLevel): NextParts | undefined {
   const m = medalCount(earnedTrophyIds(sessions, hasLevel))
-  for (const p of PARTS) {
-    if ('medals' in p.unlock && p.unlock.medals > m) return { part: p, more: p.unlock.medals - m }
-  }
-  return undefined
+  const at = PARTS.flatMap((p) => ('medals' in p.unlock && p.unlock.medals > m ? [p.unlock.medals] : []))
+  if (at.length === 0) return undefined
+  const step = Math.min(...at)
+  return { parts: PARTS.filter((p) => 'medals' in p.unlock && p.unlock.medals === step), more: step - m }
 }
 
 /** A part on the build area. x and y are the part's center, 0..1 of the canvas. */

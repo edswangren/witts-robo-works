@@ -12,8 +12,8 @@ Status: **built.** Trophies unlock robot parts, and Witt arranges them into his 
 ## How it works
 
 - **Catalog:** `src/data/robot-parts.ts` (pure: no clock, storage, or JSX). `ART` holds each drawing's box size, default ("home") spot, slot, and whether it pairs. `PARTS` lists every part with its art and unlock. Names are in `brand.robot.parts`; drawings are in `src/components/robot/PartArt.tsx`.
-- **Unlocks:** First Bolt (the first build, any score) brings an 8-part starter kit. Every other effort trophy and every workbench Boss unlocks one part. Medals unlock parts by **count** (1st medal, 2nd, ..., up to all 129), because 129 hand-drawn parts would be too many. The milestones speed up early and spread out later.
-- **Derived, not stored:** `ownedParts(sessions, hasLevel, seen)` comes from `earnedTrophyIds` plus the seen list. `newParts` diffs the log with and without the latest build for the finish screen, and `nextMedalPart` drives "2 more medals and you get the Rainbow Laser!".
+- **Unlocks:** First Bolt (the first build, any score) brings an 8-part starter kit. Every other effort trophy and every workbench Boss unlocks one part. Medals unlock parts by **count**, because 129 hand-drawn parts would be too many. The first few medals each bring something, then two or three parts unlock together every 2 to 4 medals, and the last (the Golden Head) comes at 40. That's about one Tinker medal per topic: weeks of practice, not an hour, and not the whole year. (It used to run one part at a time to all 129 medals; the parent found that too long for a 7-year-old.)
+- **Derived, not stored:** `ownedParts(sessions, hasLevel, seen)` comes from `earnedTrophyIds` plus the seen list. `newParts` diffs the log with and without the latest build for the finish screen, and `nextMedalParts` drives "2 more medals and you get the Rainbow Laser!".
 - **Saved:** `src/store/robot.ts`, key `wrw-robot`, `{ version: 1, seen, placed }`. `placed` is `{ part, x, y, rot, flip }`, with x and y as the part's center from 0 to 1 of the 320 × 400 build area, so a robot looks the same on any screen. The seen list drives "New!" tags and the tab dot, and works as a ratchet: a seen part stays owned even if a rule changes. `parseRobot` validates (it drops bad entries, clamps positions, snaps turns to 45°, and keeps one of each part). Placed parts with ids this version doesn't know are kept in storage, not drawn.
 - **Layering** is by slot, not by hand: back (wings, jetpack, cape) behind legs, behind the body, then arms, then the head, then face and chest parts, then shoulder and top parts. Within a slot, the last part touched is in front. Arms sit in front of the body so a weapon dropped on the chest stays in view; their shoulder ends are bolts, so that reads as bolted on. While a part is being dragged it draws on top of everything, then drops back to its slot's layer. There's no Front/Back button on purpose; add one only if a real case needs it.
 - **Clear** (next to the parts count) takes every part off after a "Clear your robot?" dialog. Single parts still go back with Put back.
@@ -29,7 +29,7 @@ Status: **built.** Trophies unlock robot parts, and Witt arranges them into his 
 ## Adding a part
 
 1. Draw it in `PartArt.tsx`, centered on (0, 0) in canvas units, using tokens (`--mascot-*`, `--part-*`, `--strand-*`). Arms reach right from a shoulder at their left edge.
-2. Add its box, slot, and home spot to `ART`, and a `PARTS` entry with an unlock. A new medal milestone must be above the last one and no more than the number of medal slots; `robot-parts.test.ts` checks both.
+2. Add its box, slot, and home spot to `ART`, and a `PARTS` entry with an unlock. Medal parts stay in order of count, at most three to a count, and no higher than 40; `robot-parts.test.ts` checks this.
 3. Name it in `brand.robot.parts`.
 4. Look at it in the parts box and on a robot at 375px and desktop width.
 
